@@ -41,13 +41,16 @@
       padding-top: env(safe-area-inset-top);
     }
     .bar {
-      max-width: 1100px; margin: 0 auto; padding: 8px 16px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      max-width: 1100px; margin: 0 auto; padding: 6px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    h1 { margin: 0; font-size: 1.35rem; font-weight: 900; }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 900; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tools { flex: 0 0 auto; }
+    .settings { max-width: 1100px; margin: 0 auto; padding: 0 16px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hbtn.icon { width: 44px; padding: 0; font-size: 1.2rem; }
     .tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     #voiceSelect {
-      min-height: 44px; max-width: 220px; padding: 0 10px; border-radius: 14px;
+      min-height: 44px; flex: 1 1 200px; max-width: 320px; min-width: 0; padding: 0 10px; border-radius: 14px;
       border: 2px solid rgba(180,83,9,.25); background: #fff; font-weight: 800; font-size: .85rem; color: var(--ink);
     }
     .seg { display: flex; background: #FCD34D; padding: 4px; border-radius: 16px; }
@@ -134,7 +137,9 @@
     #ttsBanner button { min-height: 44px; padding: 0 16px; border-radius: 14px; background: #DC2626; color: #fff; font-weight: 900; }
 
     @media (max-width: 480px) {
-      h1 { font-size: 1.1rem; }
+      h1 { font-size: 1.05rem; }
+      .seg button { padding: 0 10px; }
+      .seg .lbl { display: none; }
       .spk { width: 44px; height: 44px; }
       .row { gap: 8px; padding: 3px 4px; }
       .card { padding: 12px 12px 18px; border-radius: 22px; }
@@ -150,14 +155,17 @@
     <div class="bar">
       <h1>📖 Bé Học Tiếng Việt</h1>
       <div class="tools">
-        <button id="btnInstall" class="hbtn" hidden>📲 Cài ra màn hình chính</button>
-        <button id="btnVoiceHelp" class="hbtn" aria-label="Hướng dẫn cài giọng Việt">❓ Giọng đọc</button>
-        <select id="voiceSelect" aria-label="Chọn giọng đọc tiếng Việt"><option value="">Đang tìm giọng Việt...</option></select>
         <div class="seg" role="group" aria-label="Tốc độ đọc">
-          <button id="btnSlow" data-rate="0.72">🐢 Chậm</button>
-          <button id="btnNormal" data-rate="0.95">🐇 Vừa</button>
+          <button id="btnSlow" data-rate="0.72" aria-label="Đọc chậm">🐢<span class="lbl"> Chậm</span></button>
+          <button id="btnNormal" data-rate="0.95" aria-label="Đọc vừa">🐇<span class="lbl"> Vừa</span></button>
         </div>
+        <button id="btnMenu" class="hbtn icon" aria-label="Cài đặt" aria-expanded="false" aria-controls="settings">⚙️</button>
       </div>
+    </div>
+    <div id="settings" class="settings" hidden>
+      <button id="btnInstall" class="hbtn" hidden>📲 Cài ra màn hình chính</button>
+      <select id="voiceSelect" aria-label="Chọn giọng đọc tiếng Việt" hidden></select>
+      <button id="btnVoiceHelp" class="hbtn" aria-label="Hướng dẫn cài giọng Việt" hidden>❓ Cài giọng đọc</button>
     </div>
   </header>
 
@@ -306,7 +314,10 @@
     function updateVoiceHelpUI() {
       const missing = !hasTTS || (voiceWaitDone && !viVoices.length);
       $('ttsBanner').hidden = !missing;
-      $('btnVoiceHelp').classList.toggle('warn', missing);
+      $('btnMenu').classList.toggle('warn', missing);
+      // Đã có giọng Việt -> chỉ hiện ô chọn giọng; chưa có -> chỉ hiện nút hướng dẫn cài
+      $('voiceSelect').hidden = !viVoices.length;
+      $('btnVoiceHelp').hidden = viVoices.length > 0;
       $('vmStatus').textContent = !hasTTS
         ? 'Trình duyệt này không hỗ trợ đọc thành tiếng. Hãy dùng Chrome, Edge hoặc Safari.'
         : viVoices.length
@@ -565,6 +576,29 @@
 
     /* ---------- Modal hướng dẫn ---------- */
     $('btnVoiceHelp').onclick = $('btnBannerHelp').onclick = openVoiceHelp;
+    $('btnMenu').onclick = () => {
+      const p = $('settings'); p.hidden = !p.hidden;
+      $('btnMenu').setAttribute('aria-expanded', String(!p.hidden));
+    };
+
+    /* ---------- Vuốt trái/phải để chuyển bài trong cùng chủ đề ---------- */
+    (() => {
+      let x0 = 0, y0 = 0, t0 = 0, tracking = false;
+      const card = document.querySelector('.card');
+      card.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) { tracking = false; return; }
+        tracking = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+      }, { passive: true });
+      card.addEventListener('touchend', e => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 800) return;
+        const list = POEMS.filter(p => p.category === activeCategory);
+        const i = list.findIndex(p => p.id === activePoemId) + (dx < 0 ? 1 : -1);
+        if (i >= 0 && i < list.length) selectPoem(list[i].id);
+      }, { passive: true });
+    })();
     $('btnVoiceClose').onclick = () => { $('voiceModal').hidden = true; };
     $('btnTestVoice').onclick = () => {
       if (!hasTTS) return;
