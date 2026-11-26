@@ -2,3 +2,5 @@
 /out
 /node_modules
 /.next
+# Static pages served as-is (hand-formatted data, e.g. poems.js one line per verse)
+/public

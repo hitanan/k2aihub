@@ -1,5 +1,5 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/src/components/ui/card";
-import { GraduationCap, Palette, ExternalLink, Map, Sparkles, Zap, Users, TrendingUp } from "lucide-react";
+import { GraduationCap, Palette, ExternalLink, Map, Sparkles, Zap, Users, TrendingUp, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
 import {
@@ -79,6 +79,18 @@ const products = [
     bgColor: "bg-orange-50",
     gradient: "from-orange-500 to-red-500",
   },
+  {
+    name: "Bé Học Tiếng Việt",
+    icon: BookOpen,
+    description: "Ứng dụng giúp bé 5 tuổi học thơ tiếng Việt: ảnh minh họa và chữ to, chạm vào từng từ hoặc từng câu để nghe đọc. Cài ra màn hình chính để dùng như một ứng dụng trên máy tính bảng và điện thoại.",
+    features: ["Chạm để nghe", "Thơ cho bé", "Dùng trên tablet", "Miễn phí"],
+    url: "/be-hoc-tieng-viet/",
+    color: "text-amber-600",
+    bgColor: "bg-amber-50",
+    gradient: "from-amber-500 to-yellow-500",
+    // Trang tĩnh trong public/ — dùng thẻ <a>, không đi qua router của Next.js
+    staticPage: true,
+  },
 ];
 
 export default function Home() {
@@ -156,11 +168,11 @@ export default function Home() {
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-slate-900 mb-4">Our AI-Powered Products</h2>
           <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-            Four specialized platforms designed to transform how you learn, create, manage finances, and explore
+            Five specialized platforms designed to transform how you learn, create, manage finances, and explore
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {products.map((product) => {
             const Icon = product.icon;
             return (
@@ -199,6 +211,13 @@ export default function Home() {
                     >
                       Explore {product.name} →
                     </Link>
+                  ) : product.staticPage ? (
+                    <a
+                      href={product.url}
+                      className={`inline-flex items-center gap-2 text-base font-bold ${product.color} hover:underline transition-all group-hover:gap-4 group-hover:translate-x-1`}
+                    >
+                      Mở {product.name} →
+                    </a>
                   ) : (
                     <a
                       href={product.url}
@@ -323,6 +342,9 @@ export default function Home() {
                 <Link href="/city" className="block text-slate-600 hover:text-emerald-600 transition-colors">
                   Vietnam Map
                 </Link>
+                <a href="/be-hoc-tieng-viet/" className="block text-slate-600 hover:text-amber-600 transition-colors">
+                  Bé Học Tiếng Việt
+                </a>
               </div>
             </div>
             <div>

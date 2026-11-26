@@ -1,6 +1,6 @@
 # Bé Học Tiếng Việt
 
-Web tĩnh (không build) giúp bé 5 tuổi học thơ tiếng Việt: ảnh + chữ, chạm từ/câu để nghe (Web Speech API). Ưu tiên tablet, dùng được trên mọi thiết bị.
+Web tĩnh (không build) giúp bé 5 tuổi học tiếng Việt: ảnh + chữ, chạm từ/câu để nghe (Web Speech API). Ưu tiên tablet, dùng được trên mọi thiết bị.
 
 ## Cấu trúc
 

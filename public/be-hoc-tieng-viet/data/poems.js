@@ -25,6 +25,10 @@ window.APP_DATA = {
       author: 'Nhược Thủy',
       image: 'trang-sang.jpg',
       lines: [
+        'Sân nhà em sáng quá',
+        'Nhờ ánh trăng sáng ngời',
+        'Trăng tròn như cái đĩa',
+        'Lơ lửng mà không rơi.',
         'Những đêm nào trăng khuyết',
         'Trông giống con thuyền trôi',
         'Em đi trăng theo bước',

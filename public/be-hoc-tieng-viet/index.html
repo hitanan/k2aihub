@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FBBF24" />
   <title>Bé Học Tiếng Việt</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bé Học Thơ" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -103,6 +110,29 @@
     .w:active { background: var(--amber-l); }
     .w.word-active { background: var(--amber) !important; color: #0F172A; transform: scale(1.1); box-shadow: 0 4px 12px rgba(245,158,11,.4); }
 
+    /* ---- Cài đặt app & hướng dẫn giọng Việt ---- */
+    .hbtn {
+      min-height: 44px; padding: 0 14px; border-radius: 14px; background: #fff; color: #92400E;
+      font-weight: 900; font-size: .85rem; border: 2px solid rgba(180,83,9,.25);
+    }
+    .hbtn.warn { background: #FEE2E2; color: #B91C1C; border-color: #FCA5A5; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 50% { transform: scale(1.05); } }
+    .modal { position: fixed; inset: 0; z-index: 50; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .sheet {
+      background: #fff; border-radius: 24px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto;
+      padding: 20px 22px; box-shadow: 0 20px 50px rgba(0,0,0,.3); user-select: text; -webkit-user-select: text;
+    }
+    .sheet h3 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 900; }
+    .sheet p, .sheet li { font-size: .95rem; line-height: 1.5; font-weight: 700; color: #334155; }
+    .sheet ol { padding-left: 22px; margin: 6px 0 12px; }
+    .sheet details { background: #FFFBEB; border-radius: 14px; padding: 8px 12px; margin: 8px 0; }
+    .sheet summary { font-weight: 900; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+    .sheet details[open] summary { color: #B45309; }
+    .sheet .close { width: 100%; min-height: 48px; margin-top: 10px; border-radius: 16px; background: var(--amber); font-weight: 900; font-size: 1rem; color: #451A03; }
+    .sheet .test { min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--green); color: #fff; font-weight: 900; }
+    #ttsBanner { background: #FEF2F2; border: 2px solid #FCA5A5; border-radius: 18px; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-weight: 800; color: #991B1B; }
+    #ttsBanner button { min-height: 44px; padding: 0 16px; border-radius: 14px; background: #DC2626; color: #fff; font-weight: 900; }
+
     @media (max-width: 480px) {
       h1 { font-size: 1.1rem; }
       .spk { width: 44px; height: 44px; }
@@ -118,8 +148,10 @@
 <body>
   <header>
     <div class="bar">
-      <h1>📖 Bé Thơ Tiếng Việt</h1>
+      <h1>📖 Bé Học Tiếng Việt</h1>
       <div class="tools">
+        <button id="btnInstall" class="hbtn" hidden>📲 Cài ra màn hình chính</button>
+        <button id="btnVoiceHelp" class="hbtn" aria-label="Hướng dẫn cài giọng Việt">❓ Giọng đọc</button>
         <select id="voiceSelect" aria-label="Chọn giọng đọc tiếng Việt"><option value="">Đang tìm giọng Việt...</option></select>
         <div class="seg" role="group" aria-label="Tốc độ đọc">
           <button id="btnSlow" data-rate="0.72">🐢 Chậm</button>
@@ -130,6 +162,10 @@
   </header>
 
   <main>
+    <div id="ttsBanner" hidden>
+      <span>⚠️ Máy chưa có giọng đọc tiếng Việt nên bé chưa nghe được.</span>
+      <button id="btnBannerHelp">Xem cách cài</button>
+    </div>
     <nav id="categoryBar" class="chips" aria-label="Chủ đề"></nav>
     <nav id="poemBar" class="chips" aria-label="Bài thơ"></nav>
 
@@ -152,6 +188,57 @@
       <div id="lines"></div>
     </section>
   </main>
+
+  <!-- Hướng dẫn cài giọng Việt -->
+  <div id="voiceModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+    <div class="sheet">
+      <h3 id="vmTitle">🔊 Cài giọng đọc tiếng Việt</h3>
+      <p id="vmStatus"></p>
+      <details id="d-android">
+        <summary>🤖 Android (Chrome) — Google Speech Services</summary>
+        <ol>
+          <li>Mở <b>Cài đặt</b> → <b>Hệ thống</b> (hoặc Quản lý chung) → <b>Ngôn ngữ &amp; bàn phím</b> → <b>Chuyển văn bản thành giọng nói</b>.</li>
+          <li>Chọn <b>Công cụ ưu tiên: Dịch vụ giọng nói của Google</b> (Speech Services by Google). Chưa có thì cài từ Google Play.</li>
+          <li>Bấm ⚙️ → <b>Cài đặt dữ liệu giọng nói</b> → <b>Tiếng Việt (Việt Nam)</b> → tải xuống.</li>
+          <li>Quay lại trang này, tải lại (kéo xuống để refresh).</li>
+        </ol>
+      </details>
+      <details id="d-ios">
+        <summary>🍎 iPhone / iPad</summary>
+        <ol>
+          <li>Mở <b>Cài đặt</b> → <b>Trợ năng</b> → <b>Nội dung được đọc</b> → <b>Giọng nói</b> → <b>Tiếng Việt</b>.</li>
+          <li>Chọn giọng (vd. Linh) và bấm tải về.</li>
+          <li>Mở lại ứng dụng/trang này.</li>
+        </ol>
+      </details>
+      <details id="d-win">
+        <summary>🪟 Windows / Edge / Chrome</summary>
+        <ol>
+          <li><b>Cài đặt</b> → <b>Thời gian &amp; ngôn ngữ</b> → <b>Ngôn ngữ &amp; khu vực</b> → thêm <b>Tiếng Việt</b>.</li>
+          <li>Vào <b>Giọng nói</b> (Speech) → <b>Thêm giọng nói</b> → chọn <b>Tiếng Việt</b> (HoaiMy, NamMinh).</li>
+          <li>Trình duyệt <b>Edge</b> có sẵn giọng “Microsoft HoaiMy Online”. Chrome có giọng “Google Tiếng Việt” khi có mạng.</li>
+          <li>Đóng hẳn trình duyệt, mở lại.</li>
+        </ol>
+      </details>
+      <details id="d-mac">
+        <summary>💻 macOS</summary>
+        <ol>
+          <li><b>Cài đặt hệ thống</b> → <b>Trợ năng</b> → <b>Nội dung được đọc</b> → <b>Giọng nói hệ thống</b> → <b>Quản lý giọng nói</b> → <b>Tiếng Việt</b>.</li>
+        </ol>
+      </details>
+      <p>Sau khi cài, bấm nút thử:</p>
+      <button id="btnTestVoice" class="test">🔊 Thử đọc “Xin chào bé”</button>
+      <button id="btnVoiceClose" class="close">Đóng</button>
+    </div>
+  </div>
+
+  <div id="installModal" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="sheet">
+      <h3>📲 Cài ra màn hình chính</h3>
+      <p id="imBody"></p>
+      <button id="btnInstallClose" class="close">Đã hiểu</button>
+    </div>
+  </div>
 
   <!-- Dữ liệu bài thơ nằm ở data/poems.js -->
   <script src="data/poems.js"></script>
@@ -201,15 +288,40 @@
       if (!hasTTS) return;
       viVoices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('vi') || /vietnam/i.test(v.name));
       const sel = $('voiceSelect');
+      updateVoiceHelpUI();
       if (!viVoices.length) { sel.innerHTML = '<option value="">⚠️ Chưa có giọng Việt</option>'; return; }
       sel.innerHTML = viVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(voiceLabel(v))}</option>`).join('');
       if (!viVoices.some(v => v.voiceURI === selectedVoiceURI)) {
         const pref = SETTINGS.preferredRegion;
-        const m = viVoices.find(v => voiceLabel(v).toLowerCase().includes(pref));
+        // Ưu tiên giọng Google (Speech Services by Google), rồi tới vùng miền ưa thích
+        const m = viVoices.find(v => /google/i.test(v.name)) ||
+                  viVoices.find(v => voiceLabel(v).toLowerCase().includes(pref));
         selectedVoiceURI = (m || viVoices[0]).voiceURI;
       }
       sel.value = selectedVoiceURI;
     }
+
+    /* ---------- Hướng dẫn cài giọng Việt ---------- */
+    let voiceWaitDone = false; // chờ trình duyệt nạp xong danh sách giọng rồi mới báo thiếu
+    function updateVoiceHelpUI() {
+      const missing = !hasTTS || (voiceWaitDone && !viVoices.length);
+      $('ttsBanner').hidden = !missing;
+      $('btnVoiceHelp').classList.toggle('warn', missing);
+      $('vmStatus').textContent = !hasTTS
+        ? 'Trình duyệt này không hỗ trợ đọc thành tiếng. Hãy dùng Chrome, Edge hoặc Safari.'
+        : viVoices.length
+          ? '✅ Đã có giọng Việt: ' + viVoices.map(v => v.name).join(', ') + '.'
+          : '⚠️ Chưa tìm thấy giọng tiếng Việt. Làm theo hướng dẫn cho thiết bị của bạn:';
+    }
+    function openVoiceHelp() {
+      const ua = navigator.userAgent;
+      const k = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios'
+        : /mac/i.test(ua) ? 'mac' : 'win';
+      ['android', 'ios', 'win', 'mac'].forEach(id => $('d-' + id).open = id === k);
+      updateVoiceHelpUI();
+      $('voiceModal').hidden = false;
+    }
+    setTimeout(() => { voiceWaitDone = true; updateVoiceHelpUI(); }, 2000);
     const getVoice = () => viVoices.find(v => v.voiceURI === selectedVoiceURI) || viVoices[0] || null;
 
     function setSpeed(rate) {
@@ -246,12 +358,12 @@
 
     // Học tốc độ đọc thực tế (ms / đơn vị ký tự) theo từng giọng + tốc độ, lưu lại để lần sau khớp ngay
     const calib = {
-      data: (() => { try { return JSON.parse(localStorage.getItem('beHocTho.calib')) || {}; } catch (e) { return {}; } })(),
+      data: (() => { try { return JSON.parse(localStorage.getItem('beHocTho.calib2')) || {}; } catch (e) { return {}; } })(),
       get(k) { return this.data[k]; },
       update(k, ms) {
         if (!isFinite(ms) || ms < 20 || ms > 600) return;
         this.data[k] = this.data[k] ? this.data[k] * 0.5 + ms * 0.5 : ms;
-        try { localStorage.setItem('beHocTho.calib', JSON.stringify(this.data)); } catch (e) {}
+        try { localStorage.setItem('beHocTho.calib2',JSON.stringify(this.data)); } catch (e) {}
       }
     };
 
@@ -273,7 +385,11 @@
 
         const text = words.map(w => w.dataset.word).join(' ');
         // Trọng số mỗi từ ~ số ký tự (+1 cho khoảng nghỉ) -> ước lượng thời điểm bắt đầu từng từ
-        const weights = words.map(w => w.dataset.word.length + 1);
+        // Mỗi âm tiết có thời lượng nền (+2) cộng theo độ dài; dấu câu cuối từ kéo dài thêm khoảng ngắt
+        const weights = words.map(w => {
+          const s = w.dataset.word;
+          return s.replace(/[.,!?;:"'()]/g, '').length + 2 + (/[.!?]$/.test(s) ? 5 : /[,;:]$/.test(s) ? 3 : 0);
+        });
         const totalW = weights.reduce((a, b) => a + b, 0);
         const starts = []; weights.reduce((acc, w) => (starts.push(acc), acc + w), 0);
 
@@ -285,7 +401,7 @@
           words[i].classList.add('word-active');
         };
         const calibKey = (getVoice() ? getVoice().voiceURI : 'default') + '|' + speechSpeed;
-        const msPerW = calib.get(calibKey) || 75 / speechSpeed;
+        const msPerW = calib.get(calibKey) || 60 / speechSpeed;
 
         const stopTick = () => { if (tick) { clearInterval(tick); tick = null; } };
         const done = () => {
@@ -447,7 +563,40 @@
     window.addEventListener('orientationchange', () => setTimeout(fitLines, 200));
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLines);
 
-    if (hasTTS) { initVoices(); speechSynthesis.onvoiceschanged = initVoices; }
+    /* ---------- Modal hướng dẫn ---------- */
+    $('btnVoiceHelp').onclick = $('btnBannerHelp').onclick = openVoiceHelp;
+    $('btnVoiceClose').onclick = () => { $('voiceModal').hidden = true; };
+    $('btnTestVoice').onclick = () => {
+      if (!hasTTS) return;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(makeUtterance('Xin chào bé'));
+    };
+    document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
+    $('btnInstallClose').onclick = () => { $('installModal').hidden = true; };
+
+    /* ---------- Cài ra màn hình chính (PWA) ---------- */
+    let deferredInstall = null;
+    const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    function refreshInstallBtn() { $('btnInstall').hidden = isStandalone() || !(deferredInstall || isIOS); }
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; refreshInstallBtn(); });
+    window.addEventListener('appinstalled', () => { deferredInstall = null; refreshInstallBtn(); });
+    $('btnInstall').onclick = async () => {
+      if (deferredInstall) {
+        deferredInstall.prompt();
+        await deferredInstall.userChoice.catch(() => {});
+        deferredInstall = null; refreshInstallBtn();
+      } else {
+        $('imBody').innerHTML = 'Bấm nút <b>Chia sẻ</b> (hình ô vuông có mũi tên ⬆️) ở thanh Safari → chọn <b>Thêm vào MH chính</b> (Add to Home Screen) → <b>Thêm</b>. Bé sẽ mở như một ứng dụng.';
+        $('installModal').hidden = false;
+      }
+    };
+    refreshInstallBtn();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    if (hasTTS) { initVoices(); speechSynthesis.onvoiceschanged = initVoices; } else updateVoiceHelpUI();
     setSpeed(speechSpeed);
     render();
   </script>
