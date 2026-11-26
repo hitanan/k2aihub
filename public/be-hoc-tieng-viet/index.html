@@ -93,10 +93,10 @@
       border-radius: 20px; border: 3px solid var(--amber-l); background: #fff;
     }
 
-    /* ---- Dòng thơ: mỗi câu 1 hàng, không xuống dòng ---- */
+    /* ---- Dòng thơ: cỡ chữ cố định, câu dài tự xuống dòng ---- */
     /* Khối thơ nằm giữa trang, các dòng bên trong canh trái (như SGK) */
     #lines {
-      --fs: 40px; margin-top: 12px;
+      --fs: clamp(26px, 4.6vw, 44px); margin-top: 12px;
       display: grid; grid-template-columns: minmax(0, max-content);
       justify-content: center; row-gap: 4px;
     }
@@ -108,7 +108,7 @@
       background: #E0F2FE; transition: transform .1s;
     }
     .spk:active { transform: scale(.9); background: #BAE6FD; }
-    .words { display: flex; flex-wrap: nowrap; white-space: nowrap; font-size: var(--fs); font-weight: 800; line-height: 1.25; }
+    .words { display: flex; flex-wrap: wrap; min-width: 0; font-size: var(--fs); font-weight: 800; line-height: 1.25; }
     .w { display: inline-block; padding: .05em .22em; border-radius: .4em; cursor: pointer; transition: transform .15s, background-color .15s; }
     .w:active { background: var(--amber-l); }
     .w.word-active { background: var(--amber) !important; color: #0F172A; transform: scale(1.1); box-shadow: 0 4px 12px rgba(245,158,11,.4); }
@@ -255,8 +255,6 @@
       defaultSpeed: 0.72,        // 0.72 = Chậm, 0.95 = Vừa
       preferredRegion: 'all',    // 'all' | 'bac' | 'trung' | 'nam'
       imageFolder: 'images/',
-      maxFontPx: 56,             // cỡ chữ lớn nhất (tablet)
-      minFontPx: 16,
       storageKey: 'beHocTho.v1'
     };
 
@@ -481,27 +479,6 @@
       if (!token.aborted) stopSpeech();
     }
 
-    /* ---------- Cỡ chữ tự co để mỗi câu nằm trọn 1 hàng ---------- */
-    function fitLines() {
-      const box = $('lines');
-      const rows = [...box.querySelectorAll('.row')];
-      if (!rows.length) return;
-      const cs = getComputedStyle(box);
-      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      let fs = SETTINGS.maxFontPx;
-      box.style.setProperty('--fs', fs + 'px');
-      // chiều rộng thực của hàng rộng nhất ở cỡ chữ hiện tại
-      const widest = Math.max(...rows.map(r => r.scrollWidth));
-      if (widest > avail) {
-        // phần nút loa + khoảng cách không đổi theo font, nên đo lại 1 lần để chính xác
-        const wordsW = Math.max(...rows.map(r => r.querySelector('.words').scrollWidth));
-        const fixed = widest - wordsW;
-        fs = Math.floor(fs * (avail - fixed) / wordsW);
-      }
-      fs = Math.max(SETTINGS.minFontPx, Math.min(SETTINGS.maxFontPx, fs));
-      box.style.setProperty('--fs', fs + 'px');
-    }
-
     /* ---------- Render ---------- */
     function selectCategory(catId) {
       stopSpeech();
@@ -535,7 +512,7 @@
       const img = $('poemImage');
       $('imageWrapper').hidden = true;
       if (poem.image) {
-        img.onload = () => { $('imageWrapper').hidden = false; fitLines(); };
+        img.onload = () => { $('imageWrapper').hidden = false; };
         img.onerror = () => { $('imageWrapper').hidden = true; };
         img.alt = poem.title;
         img.src = SETTINGS.imageFolder + poem.image;
@@ -553,7 +530,6 @@
           <button class="spk" data-line="${i}" aria-label="Nghe câu này">🔊</button>
           <div class="words">${words}</div></div>`;
       }).join('');
-      fitLines();
     }
 
     /* ---------- Sự kiện ---------- */
@@ -570,9 +546,6 @@
     $('btnSlow').onclick = () => setSpeed(0.72);
     $('btnNormal').onclick = () => setSpeed(0.95);
     $('voiceSelect').onchange = e => { selectedVoiceURI = e.target.value; store.save({ voice: selectedVoiceURI }); stopSpeech(); };
-    window.addEventListener('resize', fitLines);
-    window.addEventListener('orientationchange', () => setTimeout(fitLines, 200));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLines);
 
     /* ---------- Modal hướng dẫn ---------- */
     $('btnVoiceHelp').onclick = $('btnBannerHelp').onclick = openVoiceHelp;
