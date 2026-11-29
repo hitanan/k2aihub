@@ -2,7 +2,7 @@
 
 ## Advanced AI Technology Platform
 
-K2AI Hub is a comprehensive AI technology platform offering three specialized products designed to transform education, content creation, and interactive learning.
+K2AI Hub is a comprehensive AI technology platform offering three free products for education and interactive learning, from young children to adults.
 
 ## 🌟 Our Products
 
@@ -24,15 +24,15 @@ Smart learning platform with **90+ free modules** covering:
 - Personalized learning paths
 - 100% FREE
 
-### 🎨 [K2AI Creator Studio](https://creator.k2aihub.com)
+### 📖 [Bé Học Tiếng Việt](https://k2aihub.com/be-hoc-tieng-viet/)
 
-AI-powered content repurposing tool that **saves 10 hours/week**:
+Vietnamese reading app for children aged 5 to first grade (static page in `public/be-hoc-tieng-viet/`):
 
-- Transform YouTube videos into platform-optimized content
-- Generate Twitter threads, LinkedIn posts, Reels, Shorts
-- Create newsletter summaries automatically
-- AI-powered content optimization
-- **10x faster content creation**
+- Short, rhythmic poems with a picture and large text
+- Tap a word or a line to hear it read aloud (Web Speech API), word highlighted while reading
+- Reading first, no writing or spelling drills
+- Installable to the home screen (PWA), works offline
+- One SEO page per poem: `/be-hoc-tieng-viet/<poem-id>/`
 
 ### 🌏 K2AI Vietnam Map
 
@@ -65,7 +65,7 @@ This platform is optimized for both traditional search engines and AI-powered se
 ## 📈 Key Metrics
 
 - **90+** Learning modules
-- **10x** Faster content creation
+- **5+** Ages: kids learn to read Vietnamese
 - **34** Vietnam provinces covered
 - **100%** Free education
 - **500+** Interactive lessons
@@ -74,7 +74,7 @@ This platform is optimized for both traditional search engines and AI-powered se
 
 - **Main Hub**: [k2aihub.com](https://k2aihub.com)
 - **Education**: [edu.k2aihub.com](https://edu.k2aihub.com)
-- **Creator Studio**: [creator.k2aihub.com](https://creator.k2aihub.com)
+- **Bé Học Tiếng Việt**: [k2aihub.com/be-hoc-tieng-viet](https://k2aihub.com/be-hoc-tieng-viet/)
 
 ## 📞 Contact
 

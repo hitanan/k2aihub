@@ -1,5 +1,5 @@
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/src/components/ui/card";
-import { GraduationCap, Palette, ExternalLink, Map, Sparkles, Zap, Users, TrendingUp, BookOpen } from "lucide-react";
+import { GraduationCap, ExternalLink, Map, Sparkles, Zap, Users, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Metadata } from "next";
 import {
@@ -11,29 +11,24 @@ import StructuredData from "@/src/components/structured-data";
 
 export const metadata: Metadata = createPageMetadata(
   "K2AI Hub - Advanced AI Technology Platform",
-  "Explore AI-powered solutions: K2AI Education (90+ free learning modules), K2AI Creator Studio (10x faster content creation), K2AI Finance (smart budget tracking), and interactive Vietnam Map. Smart learning, content creation, finance management, and innovation powered by AI.",
+  "Explore K2AI: K2AI Education (90+ free learning modules), Bé Học Tiếng Việt (Vietnamese reading app for young children), and the interactive Vietnam Map. Smart, free learning powered by AI.",
   "/",
   [
     "AI platform",
     "AI education",
     "smart learning",
-    "AI content creation",
-    "content repurposing",
-    "AI finance",
-    "budget tracker",
-    "personal finance",
     "AI tools",
     "online learning",
     "Vietnam education",
     "interactive learning",
     "AI technology",
     "education technology",
-    "content automation",
     "free education",
-    "AI powered tools",
     "Vietnam geography",
-    "financial insights",
-    "expense tracking",
+    "learn Vietnamese for kids",
+    "Vietnamese reading for children",
+    "bé học tiếng Việt",
+    "thơ cho bé",
   ]
 );
 
@@ -49,16 +44,6 @@ const products = [
     gradient: "from-blue-500 to-cyan-500",
   },
   {
-    name: "K2AI Creator Studio",
-    icon: Palette,
-    description: "AI-powered content repurposing tool that transforms one YouTube video into 10+ platform-optimized posts. Save 10 hours/week creating Twitter threads, LinkedIn posts, Reels, Shorts, and newsletters.",
-    features: ["Save 10 Hours/Week", "10x Content Output", "AI-Powered", "Multi-Platform"],
-    url: "https://creator.k2aihub.com",
-    color: "text-purple-600",
-    bgColor: "bg-purple-50",
-    gradient: "from-purple-500 to-pink-500",
-  },
-  {
     name: "K2AI Vietnam Map",
     icon: Map,
     description: "Interactive geographical map of 34 provinces and cities of Vietnam. Explore culture, history, economy, and landmarks with AI-enhanced learning. Perfect for students and travelers.",
@@ -68,16 +53,6 @@ const products = [
     bgColor: "bg-emerald-50",
     gradient: "from-emerald-500 to-teal-500",
     internal: true,
-  },
-  {
-    name: "K2AI Finance",
-    icon: TrendingUp,
-    description: "AI-powered personal budget tracker with smart savings suggestions. Track subscriptions, manage expenses with family, visualize spending patterns, and achieve financial goals with intelligent insights. Save 20% more every month.",
-    features: ["AI Insights", "Family Budgets", "Smart Alerts", "Expense Tracking"],
-    url: "https://finance.k2aihub.com",
-    color: "text-orange-600",
-    bgColor: "bg-orange-50",
-    gradient: "from-orange-500 to-red-500",
   },
   {
     name: "Bé Học Tiếng Việt",
@@ -96,8 +71,6 @@ const products = [
 export default function Home() {
   const structuredData = createHomepageStructuredData();
   const educationData = createProductStructuredData('K2AI Education');
-  const creatorData = createProductStructuredData('K2AI Creator Studio');
-  const financeData = createProductStructuredData('K2AI Finance');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
@@ -108,8 +81,6 @@ export default function Home() {
 
       {/* Product-specific structured data */}
       {educationData && <StructuredData data={educationData} />}
-      {creatorData && <StructuredData data={creatorData} />}
-      {financeData && <StructuredData data={financeData} />}
 
       {/* Hero Section */}
       <header className="container mx-auto px-4 py-20 text-center">
@@ -125,17 +96,17 @@ export default function Home() {
           </div>
           <div className="h-1.5 bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600 rounded-full"></div>
         </div>
-        
+
         <h2 className="text-3xl md:text-4xl text-slate-800 font-bold max-w-3xl mx-auto mb-4">
           Advanced AI Technology Platform
         </h2>
         <p className="text-xl text-slate-600 max-w-4xl mx-auto mb-8 leading-relaxed">
-          Empowering education, creativity, and innovation through AI. Explore smart learning with 90+ free modules, 
-          supercharge your content creation 10x faster, manage your finances intelligently, and discover Vietnam interactively.
+          Empowering education and innovation through AI. Explore smart learning with 90+ free modules,
+          help young children learn to read Vietnamese, and discover Vietnam interactively.
         </p>
 
         {/* Stats Section */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto mt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto mt-12">
           <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
             <div className="text-3xl md:text-4xl font-black bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
               90+
@@ -143,22 +114,16 @@ export default function Home() {
             <div className="text-sm text-slate-600 font-medium">Learning Modules</div>
           </div>
           <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
-            <div className="text-3xl md:text-4xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
-              10x
+            <div className="text-3xl md:text-4xl font-black bg-gradient-to-r from-amber-500 to-yellow-500 bg-clip-text text-transparent mb-2">
+              5+
             </div>
-            <div className="text-sm text-slate-600 font-medium">Faster Content</div>
+            <div className="text-sm text-slate-600 font-medium">Ages · Kids Read Vietnamese</div>
           </div>
           <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
             <div className="text-3xl md:text-4xl font-black bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-2">
               34
             </div>
             <div className="text-sm text-slate-600 font-medium">Vietnam Cities</div>
-          </div>
-          <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
-            <div className="text-3xl md:text-4xl font-black bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent mb-2">
-              20%
-            </div>
-            <div className="text-sm text-slate-600 font-medium">More Savings</div>
           </div>
         </div>
       </header>
@@ -168,7 +133,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-slate-900 mb-4">Our AI-Powered Products</h2>
           <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-            Five specialized platforms designed to transform how you learn, create, manage finances, and explore
+            Three free platforms for learners of every age: study new skills, help kids read Vietnamese, and explore Vietnam
           </p>
         </div>
 
@@ -190,7 +155,7 @@ export default function Home() {
                   <CardDescription className="text-base leading-relaxed text-slate-700 min-h-[100px]">
                     {product.description}
                   </CardDescription>
-                  
+
                   {/* Feature Tags */}
                   <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-200">
                     {product.features.map((feature, idx) => (
@@ -240,7 +205,7 @@ export default function Home() {
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-900 mb-4">Why Choose K2AI?</h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
-              Cutting-edge AI solutions designed for learners, creators, and innovators
+              Free, AI-powered learning tools for students, parents, and young children
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
@@ -250,8 +215,8 @@ export default function Home() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Fast & Efficient</h3>
               <p className="text-slate-600 leading-relaxed">
-                AI-powered automation saves you time. Learn faster with interactive modules. 
-                Create 10x more content in minutes. Get instant insights.
+                Learn faster with interactive modules and games. Short daily lessons
+                that fit busy families, from young children to adults.
               </p>
             </div>
             <div className="text-center p-8 rounded-3xl bg-white/70 backdrop-blur-sm border-2 border-purple-200 hover:shadow-2xl transition-all hover:-translate-y-2">
@@ -260,8 +225,8 @@ export default function Home() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Smart & Accurate</h3>
               <p className="text-slate-600 leading-relaxed">
-                Advanced AI models ensure precision and quality. Content optimized for each platform. 
-                Learning paths personalized to your goals.
+                Carefully chosen content and clear learning paths. Lessons build step by step
+                so every learner keeps moving forward.
               </p>
             </div>
             <div className="text-center p-8 rounded-3xl bg-white/70 backdrop-blur-sm border-2 border-emerald-200 hover:shadow-2xl transition-all hover:-translate-y-2">
@@ -270,7 +235,7 @@ export default function Home() {
               </div>
               <h3 className="text-2xl font-bold text-slate-900 mb-3">Made for Everyone</h3>
               <p className="text-slate-600 leading-relaxed">
-                Intuitive interfaces designed for all skill levels. From beginners to experts. 
+                Intuitive interfaces designed for all skill levels. From beginners to experts.
                 Vietnamese and English content. 100% accessible.
               </p>
             </div>
@@ -280,10 +245,10 @@ export default function Home() {
         {/* CTA Section */}
         <div className="mt-24 bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-600 rounded-3xl p-12 text-center shadow-2xl">
           <h2 className="text-4xl md:text-5xl font-black text-white mb-6">
-            Ready to Transform Your Learning, Creating & Finances?
+            Ready to Start Learning?
           </h2>
           <p className="text-xl text-white/90 mb-8 max-w-3xl mx-auto">
-            Join thousands of learners, creators, and savers using K2AI to achieve their goals faster with AI technology
+            Join learners and families using K2AI to learn new skills, keep Vietnamese alive at home, and explore Vietnam
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <a
@@ -295,21 +260,17 @@ export default function Home() {
               Start Learning Free →
             </a>
             <a
-              href="https://creator.k2aihub.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white font-bold rounded-xl hover:bg-white hover:text-purple-600 transition-all hover:scale-105 text-lg"
+              href="/be-hoc-tieng-viet/"
+              className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white font-bold rounded-xl hover:bg-white hover:text-amber-600 transition-all hover:scale-105 text-lg"
             >
-              Try Creator Studio
+              Bé Học Tiếng Việt
             </a>
-            <a
-              href="https://finance.k2aihub.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white font-bold rounded-xl hover:bg-white hover:text-orange-600 transition-all hover:scale-105 text-lg"
+            <Link
+              href="/city"
+              className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white font-bold rounded-xl hover:bg-white hover:text-emerald-600 transition-all hover:scale-105 text-lg"
             >
-              Track Finances Smartly
-            </a>
+              Explore Vietnam Map
+            </Link>
           </div>
         </div>
       </main>
@@ -323,8 +284,8 @@ export default function Home() {
                 K2AI Hub
               </h3>
               <p className="text-slate-600 leading-relaxed max-w-md">
-                Advanced AI Technology Platform empowering education, creativity, and innovation. 
-                Making AI accessible for everyone.
+                Advanced AI Technology Platform empowering education and innovation.
+                Free learning tools for everyone, from young children to adults.
               </p>
             </div>
             <div>
@@ -332,12 +293,6 @@ export default function Home() {
               <div className="space-y-2">
                 <a href="https://edu.k2aihub.com" className="block text-slate-600 hover:text-blue-600 transition-colors">
                   K2AI Education
-                </a>
-                <a href="https://creator.k2aihub.com" className="block text-slate-600 hover:text-purple-600 transition-colors">
-                  Creator Studio
-                </a>
-                <a href="https://finance.k2aihub.com" className="block text-slate-600 hover:text-orange-600 transition-colors">
-                  K2AI Finance
                 </a>
                 <Link href="/city" className="block text-slate-600 hover:text-emerald-600 transition-colors">
                   Vietnam Map

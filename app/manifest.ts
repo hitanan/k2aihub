@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'K2AI Hub - Advanced AI Technology Platform',
     short_name: 'K2AI Hub',
     description:
-      'Explore AI-powered solutions: K2AI Education (90+ free learning modules), K2AI Creator Studio (10x faster content creation), K2AI Finance (smart budget tracking), and interactive Vietnam Map.',
+      'Explore K2AI: K2AI Education (90+ free learning modules), Bé Học Tiếng Việt (Vietnamese reading app for young children), and the interactive Vietnam Map.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
@@ -26,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
     ],
-    categories: ['education', 'productivity', 'finance', 'technology'],
+    categories: ['education', 'kids', 'technology'],
     lang: 'en',
     dir: 'ltr',
     orientation: 'portrait-primary',

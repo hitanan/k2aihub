@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!--
+  TEMPLATE của Bé Học Tiếng Việt — scripts/bhtv/build.mjs dùng file này để sinh
+  public/be-hoc-tieng-viet/index.html và <id>/index.html (các file đó không commit).
+  {{tên}} = chỗ script điền: seo, cats, poems, title, author, image, lines, htmlAttrs.
+  CSS: public/be-hoc-tieng-viet/app.css · JS: public/be-hoc-tieng-viet/app.js
+-->
+<html lang="vi"{{htmlAttrs}}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  {{seo}}
+  <meta name="theme-color" content="#FBBF24" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bé Học Thơ" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="./" data-home>📖 Bé Học Tiếng Việt</a>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Tốc độ đọc">
+          <button id="btnSlow" data-rate="0.72" aria-label="Đọc chậm">🐢<span class="lbl"> Chậm</span></button>
+          <button id="btnNormal" data-rate="0.95" aria-label="Đọc vừa">🐇<span class="lbl"> Vừa</span></button>
+        </div>
+        <button id="btnMenu" class="hbtn icon" aria-label="Cài đặt" aria-expanded="false" aria-controls="settings">⚙️</button>
+      </div>
+    </div>
+    <div id="settings" class="settings" hidden>
+      <div class="controls">
+        <button id="btnInstall" class="hbtn" hidden>📲 Cài ra màn hình chính</button>
+        <select id="voiceSelect" aria-label="Chọn giọng đọc tiếng Việt" hidden></select>
+        <button id="btnVoiceHelp" class="hbtn" aria-label="Hướng dẫn cài giọng Việt" hidden>❓ Cài giọng đọc</button>
+      </div>
+      <details class="parents">
+        <summary>👨‍👩‍👧 Dành cho ba mẹ</summary>
+        <p>Bé Học Tiếng Việt giúp bé từ 5 tuổi đến trước lớp 1 học <b>đọc</b> tiếng Việt qua những bài thơ ngắn có hình. Bé chạm vào từng chữ hoặc từng câu để nghe đọc, chữ đang đọc được tô sáng.</p>
+        <p><b>Mỗi ngày 5–10 phút:</b></p>
+        <ol>
+          <li>Bấm “Đọc cả bài”, ba mẹ và bé cùng nghe.</li>
+          <li>Bé chạm từng chữ, nghe rồi nói theo.</li>
+          <li>Ba mẹ chỉ tay, hai người cùng đọc từng câu.</li>
+          <li>Bé tự đọc, ba mẹ khen và sửa nhẹ nhàng.</li>
+        </ol>
+        <p><b>⭐ Lộ trình</b> xếp bài từ dễ đến khó. Chấm màu trên tên bài là cấp độ:
+          <span class="dot lv-1"></span> 1 · <span class="dot lv-2"></span> 2 · <span class="dot lv-3"></span> 3 · <span class="dot lv-4"></span> 4.
+          Bé tự đọc được khoảng 80% bài thì chuyển sang bài kế.</p>
+      </details>
+      <p class="note">📚 Tư liệu tổng hợp từ đồng dao, ca dao, câu đố dân gian và sách giáo khoa Tiếng Việt, dùng cho học tập, phi thương mại. Bản quyền thuộc về tác giả và nhà xuất bản; cần gỡ bài xin liên hệ k2aihub@gmail.com.</p>
+      <p class="note">Sản phẩm miễn phí của <a href="../">K2AI Hub</a>.</p>
+    </div>
+  </header>
+
+  <main>
+    <div id="ttsBanner" hidden>
+      <span>⚠️ Máy chưa có giọng đọc tiếng Việt nên bé chưa nghe được.</span>
+      <button id="btnBannerHelp">Xem cách cài</button>
+    </div>
+    <nav id="categoryBar" class="chips" aria-label="Chủ đề">{{cats}}</nav>
+    <nav id="poemBar" class="chips" aria-label="Bài thơ">{{poems}}</nav>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h1 id="poemTitle">{{title}}</h1>
+          <p id="poemAuthor">{{author}}</p>
+        </div>
+        <div>
+          <button id="btnPlayAll" class="play">▶️ Đọc cả bài</button>
+          <button id="btnStop" class="play stop" hidden>⏹️ Dừng</button>
+        </div>
+      </div>
+
+      {{image}}
+
+      <div id="lines">{{lines}}</div>
+    </section>
+  </main>
+
+  <!-- Hướng dẫn cài giọng Việt -->
+  <div id="voiceModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vmTitle">
+    <div class="sheet">
+      <h3 id="vmTitle">🔊 Cài giọng đọc tiếng Việt</h3>
+      <p id="vmStatus"></p>
+      <details id="d-android">
+        <summary>🤖 Android (Chrome) — Google Speech Services</summary>
+        <ol>
+          <li>Mở <b>Cài đặt</b> → <b>Hệ thống</b> (hoặc Quản lý chung) → <b>Ngôn ngữ &amp; bàn phím</b> → <b>Chuyển văn bản thành giọng nói</b>.</li>
+          <li>Chọn <b>Công cụ ưu tiên: Dịch vụ giọng nói của Google</b> (Speech Services by Google). Chưa có thì cài từ Google Play.</li>
+          <li>Bấm ⚙️ → <b>Cài đặt dữ liệu giọng nói</b> → <b>Tiếng Việt (Việt Nam)</b> → tải xuống.</li>
+          <li>Quay lại trang này, tải lại (kéo xuống để refresh).</li>
+        </ol>
+      </details>
+      <details id="d-ios">
+        <summary>🍎 iPhone / iPad</summary>
+        <ol>
+          <li>Mở <b>Cài đặt</b> → <b>Trợ năng</b> → <b>Nội dung được đọc</b> → <b>Giọng nói</b> → <b>Tiếng Việt</b>.</li>
+          <li>Chọn giọng (vd. Linh) và bấm tải về.</li>
+          <li>Mở lại ứng dụng/trang này.</li>
+        </ol>
+      </details>
+      <details id="d-win">
+        <summary>🪟 Windows / Edge / Chrome</summary>
+        <ol>
+          <li><b>Cài đặt</b> → <b>Thời gian &amp; ngôn ngữ</b> → <b>Ngôn ngữ &amp; khu vực</b> → thêm <b>Tiếng Việt</b>.</li>
+          <li>Vào <b>Giọng nói</b> (Speech) → <b>Thêm giọng nói</b> → chọn <b>Tiếng Việt</b> (HoaiMy, NamMinh).</li>
+          <li>Trình duyệt <b>Edge</b> có sẵn giọng “Microsoft HoaiMy Online”. Chrome có giọng “Google Tiếng Việt” khi có mạng.</li>
+          <li>Đóng hẳn trình duyệt, mở lại.</li>
+        </ol>
+      </details>
+      <details id="d-mac">
+        <summary>💻 macOS</summary>
+        <ol>
+          <li><b>Cài đặt hệ thống</b> → <b>Trợ năng</b> → <b>Nội dung được đọc</b> → <b>Giọng nói hệ thống</b> → <b>Quản lý giọng nói</b> → <b>Tiếng Việt</b>.</li>
+        </ol>
+      </details>
+      <p>Sau khi cài, bấm nút thử:</p>
+      <button id="btnTestVoice" class="test">🔊 Thử đọc “Xin chào bé”</button>
+      <button id="btnVoiceClose" class="close">Đóng</button>
+    </div>
+  </div>
+
+  <div id="installModal" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="sheet">
+      <h3>📲 Cài ra màn hình chính</h3>
+      <p id="imBody"></p>
+      <button id="btnInstallClose" class="close">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- Dữ liệu bài thơ nằm ở data/poems.js -->
+  <script src="data/poems.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

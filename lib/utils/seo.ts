@@ -9,7 +9,7 @@ export const SITE_NAME = 'K2AI Hub';
 export const SITE_TAGLINE = 'Advanced AI Technology Platform';
 export const SITE_URL = 'https://k2aihub.com';
 export const SITE_DESCRIPTION =
-  'K2AI Hub - Advanced AI Technology Platform offering smart education, content creation tools, finance management, and interactive learning. Explore AI-powered solutions including K2AI Education (90+ learning modules), K2AI Creator Studio (content repurposing), K2AI Finance (budget tracking), and interactive Vietnam geographical map.';
+  'K2AI Hub - Advanced AI Technology Platform offering free smart education and interactive learning. Explore K2AI Education (90+ learning modules), Bé Học Tiếng Việt (Vietnamese reading app for children aged 5+), and the interactive Vietnam geographical map.';
 
 /**
  * Creates a properly formatted page title with site branding
@@ -115,8 +115,6 @@ export function createOrganizationSchema() {
     },
     sameAs: [
       'https://edu.k2aihub.com',
-      'https://creator.k2aihub.com',
-      'https://finance.k2aihub.com',
       'https://twitter.com/k2aihub',
     ],
     subOrganization: [
@@ -128,15 +126,9 @@ export function createOrganizationSchema() {
       },
       {
         '@type': 'Organization',
-        name: 'K2AI Creator Studio',
-        url: 'https://creator.k2aihub.com',
-        description: 'AI-powered content repurposing tool for creators and marketers',
-      },
-      {
-        '@type': 'Organization',
-        name: 'K2AI Finance',
-        url: 'https://finance.k2aihub.com',
-        description: 'AI-powered personal budget tracker with smart savings suggestions',
+        name: 'Bé Học Tiếng Việt',
+        url: 'https://k2aihub.com/be-hoc-tieng-viet/',
+        description: 'Free Vietnamese reading app for children aged 5+: short poems, tap a word to hear it read aloud',
       },
     ],
   };
@@ -620,18 +612,6 @@ export function createProductStructuredData(productName: string) {
       url: 'https://edu.k2aihub.com',
       category: 'EducationalApplication',
     },
-    'K2AI Creator Studio': {
-      name: 'K2AI Creator Studio',
-      description: 'AI-powered content repurposing tool for creators and marketers',
-      url: 'https://creator.k2aihub.com',
-      category: 'BusinessApplication',
-    },
-    'K2AI Finance': {
-      name: 'K2AI Finance',
-      description: 'AI-powered personal budget tracker with smart savings suggestions',
-      url: 'https://finance.k2aihub.com',
-      category: 'FinanceApplication',
-    },
   };
 
   const product = products[productName as keyof typeof products];
@@ -647,7 +627,7 @@ export const HOMEPAGE_FAQS = [
   {
     question: 'What is K2AI Hub?',
     answer:
-      'K2AI Hub is an advanced AI technology platform offering four main products: K2AI Education (smart learning platform with 90+ modules in AI, programming, STEM, and essential skills), K2AI Creator Studio (AI-powered content repurposing tool), K2AI Finance (AI-powered budget tracker), and Vietnam Geographical Map (interactive learning tool for Vietnamese geography and culture).',
+      'K2AI Hub is an advanced AI technology platform offering three free products: K2AI Education (smart learning platform with 90+ modules in AI, programming, STEM, and essential skills), Bé Học Tiếng Việt (a Vietnamese reading app for young children), and Vietnam Geographical Map (interactive learning tool for Vietnamese geography and culture).',
   },
   {
     question: 'Is K2AI Education free?',
@@ -660,24 +640,14 @@ export const HOMEPAGE_FAQS = [
       'K2AI combines advanced AI technology with practical, real-world applications. Our platform offers interactive 3D games, hands-on projects, AI-powered personalized learning paths, and focuses on skills needed in 2025 and beyond. We emphasize practical knowledge over theory, with content designed for Vietnamese learners and global standards.',
   },
   {
-    question: 'How does K2AI Creator Studio help content creators?',
+    question: 'What is Bé Học Tiếng Việt?',
     answer:
-      'K2AI Creator Studio saves creators 10+ hours per week by automatically transforming YouTube videos into platform-specific content. Paste a YouTube link and get back Twitter threads, LinkedIn posts, video clips with subtitles, and newsletter summaries - all optimized by AI. Perfect for solopreneurs, marketers, and content creators who want to maximize their content reach.',
+      'Bé Học Tiếng Việt is a free web app that helps children aged 5 to first grade learn to read Vietnamese through short, rhythmic poems. Each poem has a picture and large text; children tap a word or a line to hear it read aloud while the word is highlighted. Parents and children learn together for a few minutes a day. It works on tablets and phones and can be installed to the home screen.',
   },
   {
     question: 'What can I learn on the Vietnam Geographical Map?',
     answer:
       'The interactive Vietnam Geographical Map covers all 34 provinces and cities with detailed information about geography, culture, history, economy, famous landmarks, and local specialties. Perfect for students, travelers, and anyone wanting to explore Vietnam through an engaging, AI-enhanced experience.',
-  },
-  {
-    question: 'How does K2AI Finance help with budget management?',
-    answer:
-      'K2AI Finance is an AI-powered personal budget tracker that helps you save 20% more every month. It provides smart expense tracking, subscription management, family budget sharing, spending pattern analysis, and personalized savings recommendations powered by advanced AI algorithms.',
-  },
-  {
-    question: 'Can I use K2AI Finance with my family?',
-    answer:
-      'Yes! K2AI Finance supports family budget sharing and collaboration. You can create group budgets, track shared expenses, set family financial goals, and get AI insights on household spending patterns. Perfect for families wanting to manage finances together.',
   },
   {
     question: 'What programming languages can I learn on K2AI Education?',

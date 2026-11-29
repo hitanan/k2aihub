@@ -17,6 +17,13 @@
 /.next/
 /out/
 
+# Bé Học Tiếng Việt: trang sinh bởi scripts/bhtv/build.mjs (CI tự sinh lại)
+/public/be-hoc-tieng-viet/index.html
+/public/be-hoc-tieng-viet/*/
+!/public/be-hoc-tieng-viet/data/
+!/public/be-hoc-tieng-viet/images/
+!/public/be-hoc-tieng-viet/icons/
+
 # production
 /build
 
