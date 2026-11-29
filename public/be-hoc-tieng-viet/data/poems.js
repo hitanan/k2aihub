@@ -259,6 +259,25 @@ window.APP_DATA = {
       ]
     },
     {
+      id: 'dan-hoa-tang-me',
+      category: 'gia-dinh',
+      level: 2,
+      title: 'Dán hoa tặng mẹ',
+      author: 'Khải Minh',
+      source: 'Thơ mầm non (mamnonhoami.edu.vn, mnbengoan-tandinh.hcm.edu.vn — 2 nguồn khớp nhau); thêm dấu chấm sau dòng 4 để ngắt khổ',
+      image: 'dan-hoa-tang-me.jpg',
+      lines: [
+        'Em dán được cái hoa',
+        'Cô cho mang về nhà',
+        'Nói rằng: “Con biếu mẹ',
+        'Quà ngày tết tháng ba”.',
+        'Xoa đầu em mẹ bảo:',
+        '“Con dán đẹp thế à?',
+        'Mẹ cảm ơn cô giáo',
+        'Dạy con tặng mẹ hoa”.'
+      ]
+    },
+    {
       id: 'co-va-me',
       category: 'truong-lop',
       level: 2,
