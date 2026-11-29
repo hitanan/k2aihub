@@ -113,8 +113,9 @@ function clearHighlights() {
 
 // Tự cuộn để câu/từ đang đọc luôn nằm trong vùng nhìn thấy (bài dài, màn hình nhỏ)
 function keepVisible(el) {
-  const hdr = document.querySelector('header');
-  const top = hdr ? hdr.getBoundingClientRect().bottom : 0;
+  // Mép trên vùng nhìn thấy = đáy header hoặc đáy thanh tên bài + "Đọc cả bài" đang dính (lấy cái thấp hơn)
+  const hdr = document.querySelector('header'), head = document.querySelector('.card-head');
+  const top = Math.max(hdr ? hdr.getBoundingClientRect().bottom : 0, head ? head.getBoundingClientRect().bottom : 0);
   const r = el.getBoundingClientRect();
   const bottom = window.innerHeight - 24;
   if (r.top < top + 8 || r.bottom > bottom) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -294,6 +295,35 @@ function selectPoem(id, push = true) {
   if (push) syncUrl();
 }
 
+/* ---------- Thanh đi nhanh dưới hàng bài: chấm cấp độ (cho bé) + chữ cái đầu (cho ba mẹ) ----------
+   Chỉ hiện khi hàng bài phải cuộn. Bấm = cuộn hàng bài tới bài đầu tiên khớp + nháy sáng; KHÔNG đổi bài. */
+const initialOf = p => p.title.trim().charAt(0).toLocaleUpperCase('vi');
+function renderJump() {
+  const list = listFor(activeCategory);
+  const cur = POEMS.find(p => p.id === activePoemId);
+  const levels = [...new Set(list.map(levelOf))].sort();
+  const letters = [...new Set(list.map(initialOf))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const on = ok => (ok ? ' on' : '');
+  $('jumpBar').innerHTML =
+    (levels.length > 1
+      ? levels.map(l => `<button class="jmp lv lv-${l}${on(cur && levelOf(cur) === l)}" data-jump-level="${l}" aria-label="Tới bài cấp ${l}">${l}</button>`).join('')
+        + '<span class="jsep" aria-hidden="true"></span>'
+      : '')
+    + letters.map(c => `<button class="jmp${on(cur && initialOf(cur) === c)}" data-jump-letter="${escapeHtml(c)}" aria-label="Tới bài bắt đầu bằng chữ ${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+  updateJumpVisibility();
+}
+function updateJumpVisibility() {
+  const pb = $('poemBar');
+  $('jumpBar').hidden = pb.scrollWidth <= pb.clientWidth + 2;
+}
+function jumpTo(match) {
+  const pb = $('poemBar');
+  const chip = [...pb.querySelectorAll('.chip.poem')].find(c => match(POEMS.find(p => p.id === c.dataset.poem)));
+  if (!chip) return;
+  pb.scrollTo({ left: pb.scrollLeft + chip.getBoundingClientRect().left - pb.getBoundingClientRect().left - 8, behavior: 'smooth' });
+  chip.classList.remove('flash'); void chip.offsetWidth; chip.classList.add('flash');
+}
+
 function render() {
   $('categoryBar').innerHTML = [PATH_CAT, ...CATEGORIES].map(c =>
     `<button class="chip cat ${c.id === activeCategory ? 'on' : ''}" data-cat="${c.id}">${escapeHtml(c.name)}</button>`).join('');
@@ -302,6 +332,7 @@ function render() {
     `<a class="chip poem lv-${levelOf(p)} ${p.id === activePoemId ? 'on' : ''}" href="${poemHref(p.id)}" data-poem="${p.id}">${escapeHtml(p.title)}</a>`).join('');
   const onChip = document.querySelector('#poemBar .on');
   if (onChip) onChip.scrollIntoView({ block: 'nearest', inline: 'center' });
+  renderJump();
 
   const poem = POEMS.find(p => p.id === activePoemId);
   if (!poem) return;
@@ -334,6 +365,12 @@ function render() {
 
 /* ---------- Sự kiện ---------- */
 document.addEventListener('click', e => {
+  const j = e.target.closest('[data-jump-level],[data-jump-letter]');
+  if (j) {
+    const { jumpLevel, jumpLetter } = j.dataset;
+    jumpTo(jumpLevel ? p => levelOf(p) === +jumpLevel : p => initialOf(p) === jumpLetter);
+    return;
+  }
   const t = e.target.closest('[data-cat],[data-poem],[data-line],.w');
   if (!t) return;
   if (t.dataset.poem) {
@@ -359,7 +396,15 @@ $('btnMenu').onclick = () => {
   $('btnMenu').setAttribute('aria-expanded', String(!p.hidden));
 };
 
-/* ---------- Vuốt trái/phải để chuyển bài trong cùng chủ đề ---------- */
+/* ---------- Chuyển bài kế/trước trong chủ đề đang chọn ---------- */
+function stepPoem(dir) {
+  const list = listFor(activeCategory);
+  const i = list.findIndex(p => p.id === activePoemId) + dir;
+  if (i >= 0 && i < list.length) selectPoem(list[i].id);
+}
+const isSwipe = (dx, dy, ms) => Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(dy) * 1.5 && ms <= 800;
+
+/* ---------- Cảm ứng: vuốt trái/phải trên thẻ bài ---------- */
 (() => {
   let x0 = 0, y0 = 0, t0 = 0, tracking = false;
   const card = document.querySelector('.card');
@@ -370,12 +415,63 @@ $('btnMenu').onclick = () => {
   card.addEventListener('touchend', e => {
     if (!tracking) return;
     tracking = false;
-    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - t0 > 800) return;
-    const list = listFor(activeCategory);
-    const i = list.findIndex(p => p.id === activePoemId) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < list.length) selectPoem(list[i].id);
+    const t = e.changedTouches[0];
+    if (isSwipe(t.clientX - x0, t.clientY - y0, Date.now() - t0)) stepPoem(t.clientX < x0 ? 1 : -1);
   }, { passive: true });
+})();
+
+/* ---------- Chuột (máy tính): làm được như vuốt trên điện thoại ----------
+   - hàng chip: lăn chuột thì cuộn ngang, kéo chuột để trượt
+   - thẻ bài: kéo chuột trái/phải để đổi bài; phím ← → cũng đổi bài
+   Kéo xong thì bỏ cú click đi kèm (không mở nhầm bài / đọc nhầm chữ). */
+(() => {
+  let suppressClick = false;
+  document.addEventListener('pointerdown', () => { suppressClick = false; }, true);
+  document.addEventListener('click', e => {
+    if (!suppressClick) return;
+    suppressClick = false; e.preventDefault(); e.stopPropagation();
+  }, true);
+  const isMouse = e => e.pointerType === 'mouse' && e.button === 0;
+
+  document.querySelectorAll('.chips').forEach(bar => {
+    bar.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // trackpad cuộn ngang sẵn rồi
+      const max = bar.scrollWidth - bar.clientWidth;
+      if (max <= 0 || (e.deltaY < 0 && bar.scrollLeft <= 0) || (e.deltaY > 0 && bar.scrollLeft >= max - 1)) return; // tới mép: để trang cuộn
+      e.preventDefault();
+      bar.scrollLeft += e.deltaY;
+    }, { passive: false });
+
+    let sx = 0, sl = 0, dragging = false;
+    bar.addEventListener('dragstart', e => e.preventDefault()); // chip là <a>: chặn kéo-thả link
+    bar.addEventListener('pointerdown', e => { if (isMouse(e)) { dragging = true; sx = e.clientX; sl = bar.scrollLeft; } });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 6) { suppressClick = true; bar.classList.add('dragging'); }
+      bar.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', () => { if (dragging) { dragging = false; bar.classList.remove('dragging'); } });
+  });
+
+  const card = document.querySelector('.card');
+  let mx = 0, my = 0, mt = 0, down = false;
+  card.addEventListener('dragstart', e => e.preventDefault()); // ảnh: chặn kéo-thả
+  card.addEventListener('pointerdown', e => { if (isMouse(e)) { down = true; mx = e.clientX; my = e.clientY; mt = Date.now(); } });
+  window.addEventListener('pointerup', e => {
+    if (!down) return;
+    down = false;
+    const dx = e.clientX - mx, dy = e.clientY - my;
+    if (Math.abs(dx) > 8) suppressClick = true;
+    if (isSwipe(dx, dy, Date.now() - mt)) stepPoem(dx < 0 ? 1 : -1);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, select, textarea')) return;
+    if (!$('voiceModal').hidden || !$('installModal').hidden) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepPoem(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepPoem(-1); }
+  });
 })();
 $('btnVoiceClose').onclick = () => { $('voiceModal').hidden = true; };
 $('btnTestVoice').onclick = () => {
@@ -411,3 +507,24 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 if (hasTTS) { initVoices(); speechSynthesis.onvoiceschanged = initVoices; } else updateVoiceHelpUI();
 setSpeed(speechSpeed);
 render();
+
+/* ---------- Tên bài + "Đọc cả bài" dính dưới header khi cuộn (CSS sticky); gọn lại khi đang dính ---------- */
+(() => {
+  const header = document.querySelector('header'), card = document.querySelector('.card'), head = document.querySelector('.card-head');
+  const setHdr = () => document.documentElement.style.setProperty('--hdr', header.offsetHeight + 'px');
+  let ticking = false;
+  const check = () => {
+    ticking = false;
+    const h = header.getBoundingClientRect().bottom;
+    head.classList.toggle('stuck', card.getBoundingClientRect().top < h - 1 && head.getBoundingClientRect().top <= h + 1);
+  };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => { setHdr(); onScroll(); }).observe(header);
+    new ResizeObserver(updateJumpVisibility).observe($('poemBar')); // xoay màn hình, font tải xong…
+  }
+  setHdr();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => { setHdr(); updateJumpVisibility(); onScroll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateJumpVisibility);
+})();

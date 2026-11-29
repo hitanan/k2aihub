@@ -8,7 +8,9 @@
  *              3 = 10–16 dòng có mẫu lặp · 4 = dài, có từ cổ, hoặc văn xuôi   (thiếu thì coi là 2)
  *  - author:   không để trống: tên tác giả, hoặc 'Đồng dao' / 'Ca dao' / 'Câu đố (sưu tầm)' / 'Sưu tầm' / 'SGK Tiếng Việt 1 (cũ)'
  *  - source:   (không hiện cho bé) nguồn đã đối chiếu nguyên văn; ghi "trích" nếu chỉ lấy 1 phần
- *  - image:    tên file trong thư mục images/ (thiếu file thì ảnh tự ẩn)
+ *  - image:    = TÊN BÀI viết không dấu, chữ thường, nối "-" + ".jpg" (KHÔNG theo id),
+ *              vd "Ông sảo ông sao" -> 'ong-sao-ong-sao.jpg'. File đặt trong images/ (thiếu thì ảnh tự ẩn).
+ *              `npm run bhtv:pages` báo lỗi kèm tên đúng nếu đặt sai.
  *  - lines:    mỗi phần tử là 1 dòng (văn xuôi: 1 câu/dòng). Dòng kết thúc bằng dấu "." "?" "!"
  *              sẽ tự động cách dòng dưới (ngắt khổ thơ). Có thể chèn '' để ép ngắt khổ.
  *              Giữ nguyên văn nguồn; chỉ được đổi dấu câu, không đổi chữ (trừ lỗi gõ rõ ràng, ghi trong source).
@@ -32,7 +34,7 @@ window.APP_DATA = {
       title: 'Con vỏi con voi',
       author: 'Đồng dao',
       source: 'Thi Viện (thivien.net)',
-      image: 'con-voi.jpg',
+      image: 'con-voi-con-voi.jpg',
       lines: [
         'Con vỏi con voi',
         'Cái vòi đi trước',
@@ -110,7 +112,7 @@ window.APP_DATA = {
       title: 'Cục ta cục tác',
       author: 'Đồng dao',
       source: 'Thi Viện (thivien.net), tên "Con gà, con diều"',
-      image: 'con-ga-con-dieu.jpg',
+      image: 'cuc-ta-cuc-tac.jpg',
       lines: [
         'Cục ta cục tác',
         'Con diều hung ác',
@@ -174,7 +176,7 @@ window.APP_DATA = {
       title: 'Con gì?',
       author: 'Câu đố (sưu tầm)',
       source: 'Chưa đối chiếu được nguồn',
-      image: 'con-ga-trong.jpg',
+      image: 'con-gi.jpg',
       lines: [
         'Con gì mào đỏ',
         'Lông mượt như tơ',
@@ -303,7 +305,7 @@ window.APP_DATA = {
       title: 'Con gà cục tác lá chanh',
       author: 'Đồng dao',
       source: 'Thi Viện (thivien.net)',
-      image: 'con-ga-cuc-tac.jpg',
+      image: 'con-ga-cuc-tac-la-chanh.jpg',
       lines: [
         'Con gà cục tác lá chanh,',
         'Con lợn ủn ỉn mua hành cho tôi.',
@@ -318,7 +320,7 @@ window.APP_DATA = {
       title: 'Con mèo mà trèo cây cau',
       author: 'Ca dao',
       source: 'Thi Viện (thivien.net); chính tả TV1 Cánh Diều tập 2',
-      image: 'con-meo-treo-cay-cau.jpg',
+      image: 'con-meo-ma-treo-cay-cau.jpg',
       lines: [
         'Con mèo mà trèo cây cau,',
         'Hỏi thăm chú chuột đi đâu vắng nhà.',
@@ -365,7 +367,7 @@ window.APP_DATA = {
       title: 'Bồ các là bác chim ri',
       author: 'Đồng dao',
       source: 'Thi Viện (thivien.net)',
-      image: 'bo-cac.jpg',
+      image: 'bo-cac-la-bac-chim-ri.jpg',
       lines: [
         'Bồ các là bác chim ri',
         'Chim ri là dì sáo sậu',
@@ -503,7 +505,7 @@ window.APP_DATA = {
       title: 'Ông sảo ông sao',
       author: 'Đồng dao',
       source: 'Thi Viện (thivien.net)',
-      image: 'ong-sao.jpg',
+      image: 'ong-sao-ong-sao.jpg',
       lines: [
         'Ông sảo ông sao',
         'Ông vào cửa sổ',
@@ -834,7 +836,7 @@ window.APP_DATA = {
       title: 'Ông giẳng ông giăng',
       author: 'Đồng dao',
       source: 'Tiếng Việt 1 Cánh Diều, tập 2; Thi Viện (thivien.net)',
-      image: 'ong-giang.jpg',
+      image: 'ong-giang-ong-giang.jpg',
       lines: [
         'Ông giẳng ông giăng,',
         'Xuống chơi với tôi.',

@@ -16,7 +16,8 @@ Web tĩnh (không build) giúp bé 5 tuổi học tiếng Việt: ảnh + chữ,
 - `author` không để trống: tên tác giả, hoặc `Đồng dao` / `Ca dao` / `Câu đố (sưu tầm)` / `Sưu tầm` / `SGK Tiếng Việt 1 (cũ)`. Tên người hiện "Tác giả: X" (+ JSON-LD Person); các giá trị còn lại hiện nguyên chữ.
 - `source` (không hiện cho bé): nguồn đã đối chiếu; ghi "trích khổ 1" nếu chỉ lấy 1 phần; "Chưa đối chiếu…" nếu chưa kiểm được.
 - Bản quyền: app phi thương mại, dùng cho học tập; chủ app đã quyết định dùng cả thơ tác giả hiện đại và bài SGK (29/11/2026). Bắt buộc: ghi đúng `author` + `source`; giữ ghi chú bản quyền và địa chỉ liên hệ gỡ bài trong ⚙️; gỡ bài ngay khi tác giả/NXB yêu cầu. Không dùng tranh/scan SGK.
-- Ảnh: 1 ảnh/bài, tên file = `id`, nguồn giấy phép tự do (Pixabay/Unsplash/CC0; CC BY/BY-SA phải ghi công), nén khoảng ≤ 200 KB.
+- Ảnh: 1 ảnh/bài, nguồn giấy phép tự do (Pixabay/Unsplash/CC0; CC BY/BY-SA phải ghi công), ảnh ngang, nén khoảng ≤ 200 KB.
+- **Tên ảnh = tên bài (`title`) viết không dấu, chữ thường, nối bằng `-`** + đuôi `.jpg`/`.png`/`.webp` — KHÔNG theo `id`. Ví dụ: "Ông sảo ông sao" → `ong-sao-ong-sao.jpg`; "Con gì?" → `con-gi.jpg`; "Sẻ anh, sẻ em" → `se-anh-se-em.jpg`. Trường `image` trong `poems.js` phải đúng tên đó; `npm run bhtv:pages` báo lỗi kèm tên đúng nếu sai, và in danh sách ảnh còn thiếu (đúng tên cần đặt). Đổi `title` thì đổi tên ảnh theo.
 - `level` (1–4, thiếu = 2): 1 = ≤ 7 dòng ngắn, có lặp · 2 = 6–10 dòng hoặc lục bát ngắn · 3 = 10–16 dòng có mẫu lặp · 4 = dài, có từ cổ, hoặc văn xuôi.
 - Mảng `poems` xếp theo lộ trình (cấp 1 → 4, trong cùng cấp theo thứ tự nên học). Chủ đề và "⭐ Lộ trình" đều giữ thứ tự này; vuốt đi theo thứ tự đó.
 
@@ -26,7 +27,7 @@ Nguồn (sửa ở đây, commit):
 - `../../scripts/bhtv/template.html` — khung HTML của mọi trang; `{{tên}}` là chỗ script điền (seo, cats, poems, title, author, image, lines, htmlAttrs).
 - `app.css`, `app.js` — giao diện + logic dùng chung (CSS/JS thuần, không framework).
 - `data/poems.js` — **toàn bộ dữ liệu** (`window.APP_DATA`: categories, poems). Thêm/sửa bài chỉ làm ở đây.
-- `images/` — ảnh minh họa, đặt tên theo `id` bài (vd `co-day.jpg`); thiếu ảnh thì khung ảnh tự ẩn.
+- `images/` — ảnh minh họa, đặt tên theo tên bài không dấu (vd "Cô dạy" → `co-day.jpg`); thiếu ảnh thì khung ảnh tự ẩn.
 - `manifest.webmanifest`, `sw.js`, `icons/` — PWA (cài ra màn hình chính, offline). Sửa file nào thì tăng `VERSION` trong `sw.js`.
 
 Sinh tự động (**không sửa tay, không commit** — đã `.gitignore`):
@@ -42,7 +43,7 @@ Script `scripts/bhtv/build.mjs`:
 - trang gốc có `<base href="./">`, trang bài có `<base href="../">` + `data-poem` trên `<html>`: gốc đường dẫn tương đối được chốt lúc tải trang, nên sau `pushState` sang `<id>/` ảnh, link, URL kế tiếp vẫn đúng. Không bỏ thẻ `<base>`;
 - render sẵn với chủ đề "⭐ Lộ trình" (giống lần đầu mở app) → mỗi trang có link tới mọi bài;
 - markup render sẵn phải giống hệt markup `app.js` render (sửa một bên thì sửa cả bên kia: `renderCats/renderPoemChips/renderLines` ↔ `render()`; `PATH_CAT`, `levelOf`, `listFor`, `authorText`, `NOT_PERSON` có ở cả hai file);
-- báo lỗi nếu id sai/trùng, category không tồn tại hoặc là `lo-trinh`, `level` ngoài 1–4, hoặc template thiếu/thừa `{{...}}`; xoá thư mục của bài đã bị xoá khỏi `poems.js` (chỉ thư mục do script tạo).
+- báo lỗi nếu id sai/trùng, category không tồn tại hoặc là `lo-trinh`, `level` ngoài 1–4, `image` không đúng tên bài không dấu (hoặc trùng bài khác), hoặc template thiếu/thừa `{{...}}`; xoá thư mục của bài đã bị xoá khỏi `poems.js` (chỉ thư mục do script tạo).
 
 Sitemap (`app/sitemap.ts`) tự đọc `poems.js` qua `lib/bhtv.ts`.
 
@@ -50,13 +51,16 @@ Trong app: chọn bài/chủ đề/vuốt → `history.pushState` sang `<id>/` (
 
 ## Quy ước
 
-- Thêm bài: thêm object vào `poems` (id không dấu, `category` khớp `categories`, `image` là tên file trong `images/`), rồi chạy `npm run bhtv:pages`. `id` là đường dẫn công khai — đừng đổi id của bài đã đăng (mất link/SEO); không dùng `data`, `images`, `icons`.
+- Thêm bài: thêm object vào `poems` (id không dấu, `category` khớp `categories`, `image` = tên bài không dấu + `.jpg`), đặt ảnh cùng tên vào `images/`, rồi chạy `npm run bhtv:pages`. `id` là đường dẫn công khai — đừng đổi id của bài đã đăng (mất link/SEO); không dùng `data`, `images`, `icons`.
 - Dòng kết thúc `.` `?` `!` tự động có khoảng cách với dòng dưới (ngắt khổ); `''` để ép ngắt khổ.
 - Cỡ chữ thơ cố định (`--fs` = clamp theo bề rộng màn hình) cho mọi bài; câu dài tự xuống dòng như web thường.
 - Chủ đề: chip ảo "⭐ Lộ trình" (`lo-trinh`, định nghĩa trong `app.js`/`build.mjs`, không khai báo trong data) đứng đầu, gom mọi bài theo `level`; tối đa 5 chủ đề thật. Chip bài có chấm màu cấp độ (`lv-1`…`lv-4`).
 - Lưu bài gần nhất, chủ đề (`cat`), tốc độ, giọng đọc trong `localStorage` (key `beHocTiengViet.v1`). Lần đầu mở: "⭐ Lộ trình", bài đầu tiên của lộ trình.
 - Không dùng framework/CDN JS; data nạp bằng `<script>`, không fetch. Sau khi chạy `npm run bhtv:pages`, mở trực tiếp `index.html` là chạy.
-- Giữ nút to (≥44px) cho cảm ứng.
+- Giữ nút to (≥44px) cho cảm ứng. Ngoại lệ duy nhất: thanh đi nhanh (`#jumpBar`, nút 36px) vì là điều hướng phụ.
+- Thanh đi nhanh `#jumpBar` (dưới hàng bài, do `app.js` render, không render sẵn): chấm màu cấp độ (cho bé, không cần biết chữ) + chữ cái đầu tên bài không lặp (cho ba mẹ). Chỉ hiện khi hàng bài phải cuộn. Bấm = cuộn hàng bài tới bài đầu tiên khớp + nháy sáng, **không đổi bài** (bé bấm nhầm cũng không sao).
+- Tên bài + "Đọc cả bài" (`.card-head`) dính ngay dưới header khi cuộn (`position: sticky; top: var(--hdr)`; JS đo chiều cao header). Khi đang dính thêm class `stuck` → gọn 1 hàng. `keepVisible` (tự cuộn theo chữ đang đọc) lấy đáy thanh này làm mép trên. Không thêm `overflow` cho `.card`/`main` (làm hỏng sticky).
+- Chuột/bàn phím trên máy tính: lăn/kéo chuột trên các hàng `.chips`, kéo thẻ bài để đổi bài, phím ← →. Kéo xong thì bỏ click đi kèm.
 - Tối giản: màn hình của bé chỉ có chủ đề, bài, ảnh, câu thơ. Thông tin cho ba mẹ, ghi chú bản quyền, K2AI Hub… để trong khung ⚙️ (`#settings`, ẩn mặc định).
 
 ## Chạy thử

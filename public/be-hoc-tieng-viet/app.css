@@ -55,6 +55,14 @@ header {
 main { max-width: 1100px; margin: 0 auto; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+/* Máy tính (chuột): con trỏ "nắm kéo" + thanh cuộn mảnh để biết hàng chip trượt được */
+@media (hover: hover) and (pointer: fine) {
+  .chips { cursor: grab; scrollbar-width: thin; scrollbar-color: #FCD34D transparent; }
+  .chips::-webkit-scrollbar { display: block; height: 6px; }
+  .chips::-webkit-scrollbar-thumb { background: #FCD34D; border-radius: 3px; }
+  .chips.dragging, .chips.dragging .chip { cursor: grabbing; }
+}
+a.chip, #poemImage { -webkit-user-drag: none; }
 .chip {
   flex: 0 0 auto; min-height: 48px; padding: 0 18px; border-radius: 18px;
   font-weight: 900; font-size: 1rem; background: #fff; color: #475569;
@@ -70,9 +78,38 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .chip.cat.on { background: var(--sky); color: #fff; border-color: #0284C7; }
 .chip.poem.on { background: var(--amber); color: #0F172A; border-color: var(--amber-d); }
 
+/* ---- Thanh đi nhanh dưới hàng bài (chỉ hiện khi hàng bài phải cuộn) ----
+   Nút 36px (nhỏ hơn chuẩn 44px vì là điều hướng phụ, chủ yếu cho ba mẹ); bấm chỉ cuộn, không đổi bài */
+.chips.jump { gap: 6px; align-items: center; margin-top: -8px; padding: 0 2px 4px; }
+.jmp {
+  flex: 0 0 auto; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 12px;
+  background: #FFFBEB; color: #92400E; border: 2px solid #FDE68A; font-weight: 900; font-size: .9rem;
+}
+.jmp.on { background: var(--amber); border-color: var(--amber-d); color: #0F172A; }
+.jmp.lv { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-color: var(--lv); color: var(--ink); }
+.jmp.lv::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--lv); }
+.jmp.lv.on { background: var(--lv); color: #fff; }
+.jmp.lv.on::before { background: #fff; }
+.jsep { flex: 0 0 2px; align-self: stretch; margin: 6px 4px; border-radius: 1px; background: #FDE68A; }
+.chip.flash { animation: flash 1.1s ease; }
+@keyframes flash { 30% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(14,165,233,.5); } }
+
 /* ---- Card ---- */
 .card { background: #fff; border: 3px solid #FDE68A; border-radius: 28px; padding: 16px 18px 22px; box-shadow: 0 6px 18px rgba(245,158,11,.12); }
-.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--amber-l); }
+/* Tên bài + "Đọc cả bài" dính ngay dưới header khi cuộn (--hdr = chiều cao header, JS đo).
+   Phủ hết bề ngang thẻ (margin âm = padding của .card) để chữ cuộn bên dưới không lộ ra. */
+.card-head {
+  position: sticky; top: var(--hdr, 56px); z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin: -16px -18px 0; padding: 16px 18px 10px; background: #fff;
+  border-radius: 25px 25px 0 0; border-bottom: 2px solid var(--amber-l);
+}
+.card-head > div:first-child { min-width: 0; }
+/* Đang dính: gọn 1 hàng (tên bài thu nhỏ, ẩn tác giả) để không chiếm chỗ đọc */
+.card-head.stuck { flex-wrap: nowrap; padding-top: 8px; padding-bottom: 8px; border-radius: 0 0 16px 16px; box-shadow: 0 8px 12px -8px rgba(0,0,0,.2); }
+.card-head.stuck #poemTitle { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-head.stuck #poemAuthor { display: none; }
+.card-head.stuck .play { min-height: 44px; padding: 0 16px; font-size: .95rem; white-space: nowrap; }
 #poemTitle { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 900; line-height: 1.15; }
 #poemAuthor { margin: 2px 0 0; font-size: .9rem; font-weight: 800; color: #64748B; }
 .play {
@@ -140,6 +177,8 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
   .spk { width: 44px; height: 44px; }
   .row { gap: 8px; padding: 3px 4px; }
   .card { padding: 12px 12px 18px; border-radius: 22px; }
+  .card-head { margin: -12px -12px 0; padding: 12px 12px 10px; border-radius: 19px 19px 0 0; }
+  .card-head.stuck { padding-top: 6px; padding-bottom: 6px; }
 }
 /* Máy tính bảng ngang: ảnh bên trái nhỏ hơn để vừa màn hình */
 @media (orientation: landscape) and (max-height: 700px) {

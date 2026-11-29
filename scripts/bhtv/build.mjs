@@ -37,6 +37,18 @@ const listFor = (data, cat) =>
     : data.poems.filter((p) => p.category === cat);
 const authorText = (p) => (!p.author ? '' : NOT_PERSON.test(p.author) ? p.author : `Tác giả: ${p.author}`);
 
+// Tên ảnh = tên bài viết không dấu, nối "-" (vd "Ông sảo ông sao" -> ong-sao-ong-sao.jpg)
+const slugify = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
+
 /* ---------- Dữ liệu ---------- */
 function loadData() {
   const code = fs.readFileSync(path.join(APP_DIR, 'data', 'poems.js'), 'utf8');
@@ -49,12 +61,20 @@ function loadData() {
   const catIds = new Set(data.categories.map((c) => c.id));
   if (catIds.has(PATH_CAT.id)) throw new Error(`"${PATH_CAT.id}" là chủ đề ảo do app tạo, không khai báo trong categories`);
   const seen = new Set();
+  const images = new Map();
   for (const p of data.poems) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id)) throw new Error(`id không hợp lệ (chỉ a-z, 0-9, "-"): "${p.id}"`);
     if (RESERVED.has(p.id)) throw new Error(`id "${p.id}" trùng tên thư mục hệ thống`);
     if (seen.has(p.id)) throw new Error(`id bị trùng: "${p.id}"`);
     if (!catIds.has(p.category)) throw new Error(`Bài "${p.id}": category "${p.category}" không có trong categories`);
     if (p.level !== undefined && ![1, 2, 3, 4].includes(p.level)) throw new Error(`Bài "${p.id}": level phải là 1, 2, 3 hoặc 4`);
+    const ext = (String(p.image || '').match(IMAGE_EXT) || ['.jpg'])[0].toLowerCase();
+    const wantImage = slugify(p.title) + ext;
+    if (p.image !== wantImage) {
+      throw new Error(`Bài "${p.id}": image phải là "${wantImage}" (tên bài không dấu), đang là "${p.image ?? ''}"`);
+    }
+    if (images.has(wantImage)) throw new Error(`Bài "${p.id}": tên ảnh "${wantImage}" trùng với bài "${images.get(wantImage)}"`);
+    images.set(wantImage, p.id);
     seen.add(p.id);
   }
   return data;
@@ -296,10 +316,13 @@ function main() {
     }
   }
 
-  const noImage = data.poems.filter((p) => !hasImage(p)).map((p) => p.id);
+  const noImage = data.poems.filter((p) => !hasImage(p));
   console.log(`✔ ${APP_NAME}: trang gốc + ${data.poems.length} trang bài thơ (${APP_URL}<id>/)`);
   if (removed.length) console.log(`  Đã xoá trang cũ: ${removed.join(', ')}`);
-  if (noImage.length) console.log(`  ⚠ Thiếu ảnh: ${noImage.join(', ')}`);
+  if (noImage.length) {
+    console.log(`  ⚠ Thiếu ${noImage.length} ảnh — đặt file vào public/be-hoc-tieng-viet/images/ với đúng tên:`);
+    for (const p of noImage) console.log(`     ${p.image}   (${p.title})`);
+  }
 }
 
 main();
