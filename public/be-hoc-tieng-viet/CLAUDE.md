@@ -10,7 +10,9 @@ Web tĩnh (không build) giúp bé 5 tuổi học tiếng Việt: ảnh + chữ,
 
 ## Nội dung bài (xem `docs/be-hoc-tieng-viet-research.md`)
 
-- Độ dài: thơ 4–16 dòng, mỗi dòng ≤ 8 tiếng (lục bát được); văn xuôi 2–6 câu ngắn. Bài dài thì lấy 1 khổ và ghi "(trích)".
+- Độ dài: thơ 4–16 dòng, mỗi dòng ≤ 8 tiếng (lục bát được); văn xuôi 2–6 câu ngắn. Bài dài thì lấy 1 khổ và ghi "(trích)". Ngoại lệ có chủ đích (ghi lý do trong `source`): bài mà ý nằm ở khổ cuối (vd "Gà học chữ" 20 dòng), truyện lặp mẫu câu hoặc truyện SGK lớp 1 (tối đa ~15 câu, cấp 3–4).
+- Câu đố: mỗi câu đố 2–4 dòng, **lời giải ở dòng riêng trong ngoặc** (vd `(Con heo)`, lấy theo nguồn), các câu đố trong 1 bài cách nhau bằng `''`.
+- Lời thoại có thể mở đầu bằng `- `; token chỉ gồm dấu (`-`, `…`) hiện như dấu câu (`.pw`), không bấm/đọc.
 - Từ vựng cụ thể, gần gũi (gia đình, con vật, thiên nhiên, sinh hoạt, trường lớp); ưu tiên có vần, nhịp 4 chữ, lặp từ/mẫu câu.
 - Chỉ thêm bài khi đã đối chiếu nguyên văn với ít nhất 1 nguồn. Không viết lại lời theo trí nhớ; muốn liền khổ thì chỉ đổi dấu câu, không đổi chữ.
 - `author` không để trống: tên tác giả, hoặc `Đồng dao` / `Ca dao` / `Câu đố (sưu tầm)` / `Sưu tầm` / `SGK Tiếng Việt 1 (cũ)`. Tên người hiện "Tác giả: X" (+ JSON-LD Person); các giá trị còn lại hiện nguyên chữ.
@@ -18,7 +20,7 @@ Web tĩnh (không build) giúp bé 5 tuổi học tiếng Việt: ảnh + chữ,
 - Bản quyền: app phi thương mại, dùng cho học tập; chủ app đã quyết định dùng cả thơ tác giả hiện đại và bài SGK (29/11/2026). Bắt buộc: ghi đúng `author` + `source`; giữ ghi chú bản quyền và địa chỉ liên hệ gỡ bài trong ⚙️; gỡ bài ngay khi tác giả/NXB yêu cầu. Không dùng tranh/scan SGK.
 - Ảnh: 1 ảnh/bài, nguồn giấy phép tự do (Pixabay/Unsplash/CC0; CC BY/BY-SA phải ghi công), ảnh ngang, nén khoảng ≤ 200 KB.
 - **Tên ảnh = tên bài (`title`) viết không dấu, chữ thường, nối bằng `-`** + đuôi `.jpg`/`.png`/`.webp` — KHÔNG theo `id`. Ví dụ: "Ông sảo ông sao" → `ong-sao-ong-sao.jpg`; "Con gì?" → `con-gi.jpg`; "Sẻ anh, sẻ em" → `se-anh-se-em.jpg`. Trường `image` trong `poems.js` phải đúng tên đó; `npm run bhtv:pages` báo lỗi kèm tên đúng nếu sai, và in danh sách ảnh còn thiếu (đúng tên cần đặt). Đổi `title` thì đổi tên ảnh theo.
-- `level` (1–4, thiếu = 2): 1 = ≤ 7 dòng ngắn, có lặp · 2 = 6–10 dòng hoặc lục bát ngắn · 3 = 10–16 dòng có mẫu lặp · 4 = dài, có từ cổ, hoặc văn xuôi.
+- `level` (1–4, thiếu = 2) xếp theo **độ khó thật** với bé: 1 = ≤ 8 dòng ngắn, lặp nhiều · 2 = 6–10 dòng hoặc lục bát ngắn · 3 = 10–16 dòng có mẫu lặp · 4 = dài, có từ cổ/khó, truyện nhiều tình tiết. **Văn xuôi không mặc định cấp 4**: hội thoại hay truyện lặp dễ xếp cấp 1–3 (vd "Chào hỏi" cấp 1, "Cây táo" và "Ngày mới bắt đầu" cấp 3).
 - Mảng `poems` xếp theo lộ trình (cấp 1 → 4, trong cùng cấp theo thứ tự nên học). Chủ đề và "⭐ Lộ trình" đều giữ thứ tự này; vuốt đi theo thứ tự đó.
 
 ## Cấu trúc
@@ -54,7 +56,7 @@ Trong app: chọn bài/chủ đề/vuốt → `history.pushState` sang `<id>/` (
 - Thêm bài: thêm object vào `poems` (id không dấu, `category` khớp `categories`, `image` = tên bài không dấu + `.jpg`), đặt ảnh cùng tên vào `images/`, rồi chạy `npm run bhtv:pages`. `id` là đường dẫn công khai — đừng đổi id của bài đã đăng (mất link/SEO); không dùng `data`, `images`, `icons`.
 - Dòng kết thúc `.` `?` `!` tự động có khoảng cách với dòng dưới (ngắt khổ); `''` để ép ngắt khổ.
 - Cỡ chữ thơ cố định (`--fs` = clamp theo bề rộng màn hình) cho mọi bài; câu dài tự xuống dòng như web thường.
-- Chủ đề: chip ảo "⭐ Lộ trình" (`lo-trinh`, định nghĩa trong `app.js`/`build.mjs`, không khai báo trong data) đứng đầu, gom mọi bài theo `level`; tối đa 5 chủ đề thật. Chip bài có chấm màu cấp độ (`lv-1`…`lv-4`).
+- Chủ đề: chip ảo "⭐ Lộ trình" (`lo-trinh`, định nghĩa trong `app.js`/`build.mjs`, không khai báo trong data) đứng đầu, gom mọi bài theo `level`; **tối đa 7 chủ đề thật** (hiện đủ 7: Thiên nhiên, Con vật, Gia đình & Đồ vật, Bé & Cuộc sống, Trường lớp, Lễ Tết, Trò chơi — "Bé & Cuộc sống" gồm bản thân, lễ phép, giao thông, nghề nghiệp; "Lễ Tết" gồm Tết, Trung thu, cội nguồn). Truyện, câu đố, tục ngữ là thể loại, không tách chủ đề. Chip bài có chấm màu cấp độ (`lv-1`…`lv-4`).
 - Lưu bài gần nhất, chủ đề (`cat`), tốc độ, giọng đọc trong `localStorage` (key `beHocTiengViet.v1`). Lần đầu mở: "⭐ Lộ trình", bài đầu tiên của lộ trình.
 - Không dùng framework/CDN JS; data nạp bằng `<script>`, không fetch. Sau khi chạy `npm run bhtv:pages`, mở trực tiếp `index.html` là chạy.
 - Giữ nút to (≥44px) cho cảm ứng. Ngoại lệ duy nhất: thanh đi nhanh (`#jumpBar`, nút 36px) vì là điều hướng phụ.

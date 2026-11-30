@@ -36,6 +36,7 @@ const listFor = (data, cat) =>
     ? [...data.poems].sort((a, b) => levelOf(a) - levelOf(b))
     : data.poems.filter((p) => p.category === cat);
 const authorText = (p) => (!p.author ? '' : NOT_PERSON.test(p.author) ? p.author : `Tác giả: ${p.author}`);
+const PUNCT_ONLY = /^[-–—…“”"'‘’.,!?:;()]+$/; // gạch đầu lời thoại, "…": hiện như dấu câu, không bấm/đọc
 
 // Tên ảnh = tên bài viết không dấu, nối "-" (vd "Ông sảo ông sao" -> ong-sao-ong-sao.jpg)
 const slugify = (s) =>
@@ -136,10 +137,14 @@ function renderLines(p) {
       const t = line.trim();
       if (!t) return `<div class="row gap-after" style="padding:0"></div>`;
       const next = lines.slice(i + 1).find((l) => l.trim());
-      const gap = next !== undefined && (/[.?!][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
+      const gap = next !== undefined && (/[.?!…][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
       const words = t
         .split(/\s+/)
-        .map((w) => `<span class="w wl-${i}" data-word="${esc(w)}">${esc(w)}</span>`)
+        .map((w) =>
+          PUNCT_ONLY.test(w)
+            ? `<span class="pw">${esc(w)}</span>`
+            : `<span class="w wl-${i}" data-word="${esc(w)}">${esc(w)}</span>`,
+        )
         .join('');
       return `<div id="row-${i}" class="row${gap}">
           <button class="spk" data-line="${i}" aria-label="Nghe câu này">🔊</button>

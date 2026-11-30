@@ -19,6 +19,8 @@ const listFor = cat => cat === PATH_CAT.id
 // Tác giả là người -> "Tác giả: X"; đồng dao, ca dao, sưu tầm, SGK… -> ghi nguyên
 const NOT_PERSON = /đồng dao|ca dao|câu đố|dân gian|sưu tầm|sgk/i;
 const authorText = p => !p.author ? '' : NOT_PERSON.test(p.author) ? p.author : 'Tác giả: ' + p.author;
+// Token chỉ gồm dấu (gạch đầu lời thoại, "…") — không phải chữ để chạm/đọc
+const PUNCT_ONLY = /^[-–—…“”"'‘’.,!?:;()]+$/;
 
 /* ---------- Lưu trạng thái (bài gần nhất, tốc độ, giọng) ---------- */
 const store = {
@@ -173,7 +175,7 @@ function speakLine(idx, token) {
     // Mỗi âm tiết có thời lượng nền (+2) cộng theo độ dài; dấu câu cuối từ kéo dài thêm khoảng ngắt
     const weights = words.map(w => {
       const s = w.dataset.word;
-      return s.replace(/[.,!?;:"'()“”‘’…–-]/g, '').length + 2 + (/[.!?][”’]?$/.test(s) ? 5 : /[,;:]$/.test(s) ? 3 : 0);
+      return s.replace(/[.,!?;:"'()“”‘’…–-]/g, '').length + 2 + (/[.!?…][”’]?$/.test(s) ? 5 : /[,;:]$/.test(s) ? 3 : 0);
     });
     const totalW = weights.reduce((a, b) => a + b, 0);
     const starts = []; weights.reduce((acc, w) => (starts.push(acc), acc + w), 0);
@@ -251,7 +253,7 @@ async function playAll() {
     if (token.aborted) break;
     if (!poem.lines[i].trim()) continue;
     await speakLine(i, token);
-    await new Promise(r => setTimeout(r, /[.?!][”’"]?$/.test(poem.lines[i].trim()) ? 600 : 280));
+    await new Promise(r => setTimeout(r, /[.?!…][”’"]?$/.test(poem.lines[i].trim()) ? 600 : 280));
   }
   if (!token.aborted) stopSpeech();
 }
@@ -304,25 +306,46 @@ function renderJump() {
   const levels = [...new Set(list.map(levelOf))].sort();
   const letters = [...new Set(list.map(initialOf))].sort((a, b) => a.localeCompare(b, 'vi'));
   const on = ok => (ok ? ' on' : '');
-  $('jumpBar').innerHTML =
+  const count = l => list.filter(p => initialOf(p) === l).length;
+  const jb = $('jumpBar');
+  jb.dataset.levels = levels.length;
+  jb.innerHTML =
     (levels.length > 1
       ? levels.map(l => `<button class="jmp lv lv-${l}${on(cur && levelOf(cur) === l)}" data-jump-level="${l}" aria-label="Tới bài cấp ${l}">${l}</button>`).join('')
         + '<span class="jsep" aria-hidden="true"></span>'
       : '')
-    + letters.map(c => `<button class="jmp${on(cur && initialOf(cur) === c)}" data-jump-letter="${escapeHtml(c)}" aria-label="Tới bài bắt đầu bằng chữ ${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+    // Chữ cái để trong 1 nhóm: thiếu chỗ thì ẩn cả nhóm (giữ chấm cấp độ) để thanh luôn vừa 1 hàng
+    + '<span class="jletters">' + letters.map(c => {
+      const n = count(c);
+      return `<button class="jmp${on(cur && initialOf(cur) === c)}" data-jump-letter="${escapeHtml(c)}" aria-label="Tới bài bắt đầu bằng chữ ${escapeHtml(c)}${n > 1 ? ` (${n} bài, bấm lại để tới bài kế)` : ''}">${escapeHtml(c)}</button>`;
+    }).join('') + '</span>';
+  lastJump = { key: '', i: -1 };
   updateJumpVisibility();
 }
+// Thanh đi nhanh chỉ hiện khi hàng bài phải cuộn, và luôn vừa 1 hàng: không đủ chỗ thì chỉ giữ chấm cấp độ
 function updateJumpVisibility() {
-  const pb = $('poemBar');
-  $('jumpBar').hidden = pb.scrollWidth <= pb.clientWidth + 2;
+  const pb = $('poemBar'), jb = $('jumpBar');
+  jb.classList.remove('no-letters');
+  jb.hidden = pb.scrollWidth <= pb.clientWidth + 2;
+  if (jb.hidden) return;
+  if (jb.scrollWidth > jb.clientWidth + 2) jb.classList.add('no-letters');
+  if (jb.classList.contains('no-letters') && +jb.dataset.levels < 2) jb.hidden = true; // không còn nút nào hữu ích
 }
-function jumpTo(match) {
+// Chữ cái: bấm lại cùng chữ -> lần lượt tới các bài khớp (vd C: Con vỏi… → Chín chú… → …). Cấp độ: luôn tới bài đầu của cấp.
+let lastJump = { key: '', i: -1 };
+function jumpTo(match, key, cycle) {
   const pb = $('poemBar');
-  const chip = [...pb.querySelectorAll('.chip.poem')].find(c => match(POEMS.find(p => p.id === c.dataset.poem)));
-  if (!chip) return;
+  const chips = [...pb.querySelectorAll('.chip.poem')].filter(c => match(POEMS.find(p => p.id === c.dataset.poem)));
+  if (!chips.length) return;
+  const i = cycle && lastJump.key === key ? (lastJump.i + 1) % chips.length : 0;
+  lastJump = { key, i };
+  const chip = chips[i];
   pb.scrollTo({ left: pb.scrollLeft + chip.getBoundingClientRect().left - pb.getBoundingClientRect().left - 8, behavior: 'smooth' });
-  chip.classList.remove('flash'); void chip.offsetWidth; chip.classList.add('flash');
+  pb.querySelectorAll('.chip.flash').forEach(c => c.classList.remove('flash')); // chỉ 1 chip nháy
+  void chip.offsetWidth; chip.classList.add('flash');
 }
+
+let refreshSticky = () => {}; // gán thật ở khối "dính dưới header" bên dưới
 
 function render() {
   $('categoryBar').innerHTML = [PATH_CAT, ...CATEGORIES].map(c =>
@@ -354,13 +377,16 @@ function render() {
     const t = line.trim();
     if (!t) return `<div class="row gap-after" style="padding:0"></div>`;
     const next = lines.slice(i + 1).find(l => l.trim());
-    const gap = next !== undefined && (/[.?!][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
-    const words = t.split(/\s+/).map(w =>
-      `<span class="w wl-${i}" data-word="${escapeHtml(w)}">${escapeHtml(w)}</span>`).join('');
+    const gap = next !== undefined && (/[.?!…][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
+    // Token chỉ có dấu (gạch đầu lời thoại "-", "…") -> hiện như dấu câu, không bấm/đọc
+    const words = t.split(/\s+/).map(w => PUNCT_ONLY.test(w)
+      ? `<span class="pw">${escapeHtml(w)}</span>`
+      : `<span class="w wl-${i}" data-word="${escapeHtml(w)}">${escapeHtml(w)}</span>`).join('');
     return `<div id="row-${i}" class="row${gap}">
       <button class="spk" data-line="${i}" aria-label="Nghe câu này">🔊</button>
       <div class="words">${words}</div></div>`;
   }).join('');
+  refreshSticky();
 }
 
 /* ---------- Sự kiện ---------- */
@@ -368,7 +394,8 @@ document.addEventListener('click', e => {
   const j = e.target.closest('[data-jump-level],[data-jump-letter]');
   if (j) {
     const { jumpLevel, jumpLetter } = j.dataset;
-    jumpTo(jumpLevel ? p => levelOf(p) === +jumpLevel : p => initialOf(p) === jumpLetter);
+    if (jumpLevel) jumpTo(p => levelOf(p) === +jumpLevel, 'lv' + jumpLevel, false);
+    else jumpTo(p => initialOf(p) === jumpLetter, 'ch' + jumpLetter, true);
     return;
   }
   const t = e.target.closest('[data-cat],[data-poem],[data-line],.w');
@@ -513,18 +540,30 @@ render();
   const header = document.querySelector('header'), card = document.querySelector('.card'), head = document.querySelector('.card-head');
   const setHdr = () => document.documentElement.style.setProperty('--hdr', header.offsetHeight + 'px');
   let ticking = false;
-  const check = () => {
+  // Khi dính, thanh thu gọn -> BÙ phần chiều cao mất bằng margin-bottom để trang không co lại.
+  // (Không bù thì ở cuối trang: co lại → trình duyệt kéo cuộn lên → hết dính → giãn ra → … = rung.)
+  const setStuck = stuck => {
+    head.classList.remove('stuck');
+    head.style.marginBottom = '';
+    if (!stuck) return;
+    const full = head.offsetHeight;
+    head.classList.add('stuck');
+    head.style.marginBottom = (full - head.offsetHeight) + 'px';
+  };
+  const check = (force) => {
     ticking = false;
     const h = header.getBoundingClientRect().bottom;
-    head.classList.toggle('stuck', card.getBoundingClientRect().top < h - 1 && head.getBoundingClientRect().top <= h + 1);
+    const stuck = card.getBoundingClientRect().top < h - 1 && head.getBoundingClientRect().top <= h + 1;
+    if (force === true || stuck !== head.classList.contains('stuck')) setStuck(stuck);
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+  refreshSticky = () => check(true); // đổi bài (tên dài/ngắn) -> đo lại phần bù
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => { setHdr(); onScroll(); }).observe(header);
     new ResizeObserver(updateJumpVisibility).observe($('poemBar')); // xoay màn hình, font tải xong…
   }
   setHdr();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { setHdr(); updateJumpVisibility(); onScroll(); });
+  window.addEventListener('resize', () => { setHdr(); updateJumpVisibility(); check(true); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateJumpVisibility);
 })();
