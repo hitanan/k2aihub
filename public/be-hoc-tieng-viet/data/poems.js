@@ -1008,29 +1008,6 @@ window.APP_DATA = {
       ]
     },
     {
-      id: 'len-sau',
-      category: 'truong-lop',
-      level: 3,
-      title: 'Lên sáu',
-      author: 'Tản Đà',
-      source: 'Tản Đà, "Lên sáu" (1919), bài học số 1 — trích, bản chữ hiện đại của Thi Viện; Văn Lang San Jose dạy với tựa "Em học Quốc ngữ". Đã hết bản quyền',
-      image: 'len-sau.jpg',
-      lines: [
-        'Sách quốc ngữ,',
-        'Chữ nước ta.',
-        'Con cái nhà,',
-        'Đều phải học.',
-        'Miệng thì đọc,',
-        'Tai thì nghe.',
-        'Chớ ngủ nhè,',
-        'Chớ láu táu.',
-        'Con lên sáu,',
-        'Đang vỡ lòng,',
-        'Học cho thông,',
-        'Thầy khỏi mắng.'
-      ]
-    },
-    {
       id: 'di-hoc',
       category: 'truong-lop',
       level: 3,
