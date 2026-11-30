@@ -130,6 +130,29 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
   border-radius: 20px; border: 3px solid var(--amber-l); background: #fff;
 }
 
+#imageWrapper { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+#poemImage { cursor: zoom-in; display: block; }
+#imageWrapper::after { /* biểu tượng gợi ý "bấm để phóng to" */
+  content: "🔍"; position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px;
+  display: grid; place-items: center; font-size: 18px; border-radius: 50%;
+  background: rgba(255,255,255,.88); box-shadow: 0 1px 4px rgba(0,0,0,.25); pointer-events: none;
+}
+/* Xem ảnh lớn: phủ kín màn hình, ảnh vừa khít (không cắt), nền tối */
+.lightbox {
+  position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.92); cursor: zoom-out;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  animation: lbIn .18s ease-out;
+}
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; background: #fff; touch-action: pinch-zoom; }
+.lb-close {
+  position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  width: 52px; height: 52px; border: 0; border-radius: 50%; font-size: 24px; font-weight: 700;
+  color: #0f172a; background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+@keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } }
+
 /* ---- Dòng thơ: cỡ chữ cố định, câu dài tự xuống dòng ---- */
 /* Khối thơ nằm giữa trang, các dòng bên trong canh trái (như SGK) */
 #lines {

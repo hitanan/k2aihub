@@ -69,3 +69,6 @@ Trong app: chọn bài/chủ đề/vuốt → `history.pushState` sang `<id>/` (
 
 Chạy `npm run bhtv:pages` rồi mở `index.html` trong trình duyệt (Chrome/Edge/Safari). Giọng Việt phụ thuộc voice có sẵn trên thiết bị.
 Thử link từng bài / pushState / service worker cần web server, vd: `cd public && python -m http.server 8765` rồi mở `http://127.0.0.1:8765/be-hoc-tieng-viet/` (`next dev` không tự phục vụ `index.html` trong thư mục con của `public/`).
+
+## Xem ảnh lớn (lightbox)
+- Bấm ảnh bài thơ → phủ kín màn hình (nền tối, ảnh `contain` không cắt, nút ✕ to 52px). Đóng: bấm bất kỳ đâu / ✕ / Esc. Pinch-zoom của trình duyệt vẫn dùng được (`touch-action: pinch-zoom`, viewport không khóa scale). Có biểu tượng 🔍 ở góc ảnh gợi ý bấm được. Lightbox nằm ngoài `.card` nên không kích hoạt vuốt đổi bài; phím ←/→ bị chặn khi đang mở.

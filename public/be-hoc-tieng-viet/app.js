@@ -495,10 +495,23 @@ const isSwipe = (dx, dy, ms) => Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(d
 
   document.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, select, textarea')) return;
-    if (!$('voiceModal').hidden || !$('installModal').hidden) return;
+    if (!$('voiceModal').hidden || !$('installModal').hidden || !$('lightbox').hidden) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); stepPoem(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stepPoem(-1); }
   });
+})();
+/* ---------- Xem ảnh lớn (bấm ảnh để phóng to; bấm đâu / ✕ / Esc để đóng) ---------- */
+(() => {
+  const box = $('lightbox'), big = $('lightboxImg'), small = $('poemImage');
+  const close = () => { box.hidden = true; big.removeAttribute('src'); document.body.style.overflow = ''; };
+  small.addEventListener('click', () => {
+    if (!small.getAttribute('src')) return;
+    big.src = small.src; big.alt = small.alt;
+    box.hidden = false; document.body.style.overflow = 'hidden';
+    $('lightboxClose').focus({ preventScroll: true });
+  });
+  box.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
 })();
 $('btnVoiceClose').onclick = () => { $('voiceModal').hidden = true; };
 $('btnTestVoice').onclick = () => {
