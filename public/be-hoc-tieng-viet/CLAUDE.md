@@ -72,3 +72,9 @@ Thử link từng bài / pushState / service worker cần web server, vd: `cd pu
 
 ## Xem ảnh lớn (lightbox)
 - Bấm ảnh bài thơ → phủ kín màn hình (nền tối, ảnh `contain` không cắt, nút ✕ to 52px). Đóng: bấm bất kỳ đâu / ✕ / Esc. Pinch-zoom của trình duyệt vẫn dùng được (`touch-action: pinch-zoom`, viewport không khóa scale). Có biểu tượng 🔍 ở góc ảnh gợi ý bấm được. Lightbox nằm ngoài `.card` nên không kích hoạt vuốt đổi bài; phím ←/→ bị chặn khi đang mở.
+
+## Bài học từ lỗi (đừng lặp lại)
+- Trang riêng của bài có `data-poem` trên `<html>`: selector click toàn trang phải loại nó (`[data-poem]:not(html)`), nếu không bấm "Đọc cả bài" (hay chỗ trống) sẽ chạy `selectPoem` → `stopSpeech` → im lặng. Chỉ xảy ra ở trang /<id>/, không ở trang gốc.
+- TTS (`speakLine`): giữ tham chiếu utterance (`liveUtts`), chờ ~80ms sau `cancel()`, `resume()` trước `speak()`, watchdog 4s không `onstart` → tự thử giọng Việt khác (nhớ giọng chạy được) rồi mới chạy im lặng + toast; watchdog kết thúc nếu giọng đứng im. Ưu tiên giọng "Natural" (Edge) > Google.
+- Chống rung ở đáy trang (tablet): `keepVisible` không cuộn lại khi đã hết chỗ cuộn / cách <350ms; thanh dính đo bằng `getBoundingClientRect` (số lẻ) + trễ 6px; `resize` chỉ đo lại khi đổi bề ngang (thanh địa chỉ Android chỉ đổi chiều cao).
+- jumpBar không còn ẩn chữ cái: chấm cấp độ cố định, `.jletters` cuộn ngang (màn 8").

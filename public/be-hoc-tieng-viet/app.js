@@ -67,7 +67,8 @@ function initVoices() {
   if (!viVoices.some(v => v.voiceURI === selectedVoiceURI)) {
     const pref = SETTINGS.preferredRegion;
     // Ưu tiên giọng Google (Speech Services by Google), rồi tới vùng miền ưa thích
-    const m = viVoices.find(v => /google/i.test(v.name)) ||
+    const m = viVoices.find(v => /natural/i.test(v.name)) ||
+              viVoices.find(v => /google/i.test(v.name)) ||
               viVoices.find(v => voiceLabel(v).toLowerCase().includes(pref));
     selectedVoiceURI = (m || viVoices[0]).voiceURI;
   }
@@ -119,9 +120,19 @@ function keepVisible(el) {
   const hdr = document.querySelector('header'), head = document.querySelector('.card-head');
   const top = Math.max(hdr ? hdr.getBoundingClientRect().bottom : 0, head ? head.getBoundingClientRect().bottom : 0);
   const r = el.getBoundingClientRect();
-  const bottom = window.innerHeight - 24;
-  if (r.top < top + 8 || r.bottom > bottom) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const bottom = vh - 24;
+  const needUp = r.top < top + 8, needDown = r.bottom > bottom;
+  if (!needUp && !needDown) return;
+  const doc = document.documentElement;
+  const atEnd = window.scrollY + doc.clientHeight >= doc.scrollHeight - 2, atStart = window.scrollY <= 1;
+  if ((needDown && !needUp && atEnd) || (needUp && !needDown && atStart)) return; // đã hết chỗ cuộn: đừng gọi lại (gây rung ở đáy trang)
+  const now = performance.now();
+  if (now - lastAutoScroll < 350) return; // đang cuộn mượt: không chồng thêm lệnh cuộn mỗi từ
+  lastAutoScroll = now;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
+let lastAutoScroll = 0;
 
 function stopSpeech() {
   isPlaying = false;
@@ -197,7 +208,8 @@ function speakLine(idx, token) {
       if (t0 && !token.aborted) calib.update(calibKey, (performance.now() - t0) / totalW);
       setTimeout(() => { if (!token.aborted) clearHighlights(); resolve(); }, 200);
     };
-    if (!hasTTS) {
+    // Không có tiếng (không hỗ trợ TTS / giọng hỏng): chỉ chạy highlight theo ước lượng để bài vẫn "chạy" tiếp
+    const simulate = () => {
       t0 = performance.now();
       tick = setInterval(() => {
         const el = performance.now() - t0;
@@ -205,32 +217,72 @@ function speakLine(idx, token) {
         let i = 0; while (i + 1 < starts.length && starts[i + 1] * msPerW <= el) i++;
         show(i);
       }, 40);
-      return setTimeout(done, totalW * msPerW + 150);
-    }
+      setTimeout(done, totalW * msPerW + 150);
+    };
+    if (!hasTTS) return simulate();
 
-    const u = makeUtterance(text);
-    // Bắt đầu tính giờ đúng lúc máy thực sự phát tiếng (không tính độ trễ khởi tạo giọng)
-    u.onstart = () => {
-      t0 = performance.now();
-      show(0);
-      // Dự phòng khi giọng không phát sự kiện boundary: chạy theo tốc độ đã học được
-      tick = setInterval(() => {
-        if (token.aborted || boundarySeen) return;
-        const el = performance.now() - t0;
-        let i = 0; while (i + 1 < starts.length && starts[i + 1] * msPerW <= el) i++;
+    // Thử giọng đang chọn, rồi tới các giọng Việt khác (Windows/Edge: có giọng cài sẵn nhưng đọc câu dài không ra tiếng)
+    const cur = getVoice();
+    const voices = [cur, ...viVoices.filter(v => v !== cur)].filter(Boolean).slice(0, 3);
+    if (!voices.length) voices.push(null);
+    let attempt = 0;
+    const expectMs = totalW * msPerW;
+    const run = () => {
+      if (token.aborted) return done();
+      const u = makeUtterance(text);
+      if (voices[attempt]) u.voice = voices[attempt];
+      liveUtts.add(u); // giữ tham chiếu: Chrome có thể thu gom u trước khi phát xong -> không bao giờ có onend
+      let started = false, over = false, wdStart = 0, wdEnd = 0;
+      const clear = () => { clearTimeout(wdStart); clearTimeout(wdEnd); liveUtts.delete(u); };
+      const finish = () => { if (over) return; over = true; clear(); done(); };
+      const fail = () => { // không ra tiếng: đổi giọng khác, hết giọng thì chạy im lặng + báo
+        if (over) return; over = true; clear(); u.onend = u.onerror = u.onstart = u.onboundary = null;
+        try { speechSynthesis.cancel(); } catch (e) {}
+        stopTick();
+        if (token.aborted) return done();
+        if (attempt + 1 < voices.length) { attempt++; setTimeout(run, 120); }
+        else { toast('Giọng đọc này chưa đọc được cả câu. Thử chọn giọng khác ở ⚙️ nhé.'); simulate(); }
+      };
+      u.onstart = () => {
+        started = true; clearTimeout(wdStart);
+        if (attempt > 0 && voices[attempt]) { // giọng dự phòng chạy được -> nhớ luôn cho lần sau
+          selectedVoiceURI = voices[attempt].voiceURI; store.save({ voice: selectedVoiceURI }); $('voiceSelect').value = selectedVoiceURI;
+        }
+        t0 = performance.now();
+        show(0);
+        // Dự phòng khi giọng không phát sự kiện boundary: chạy theo tốc độ đã học được
+        tick = setInterval(() => {
+          if (token.aborted || boundarySeen) return;
+          const el = performance.now() - t0;
+          let i = 0; while (i + 1 < starts.length && starts[i + 1] * msPerW <= el) i++;
+          show(i);
+        }, 40);
+        // Có giọng đứng im giữa chừng, không bao giờ báo xong -> cắt để không treo cả bài
+        wdEnd = setTimeout(() => { try { speechSynthesis.cancel(); } catch (e) {} finish(); }, expectMs * 3 + 5000);
+      };
+      u.onboundary = e => {
+        if (token.aborted || e.name !== 'word') return;
+        boundarySeen = true; // sự kiện thật của giọng đọc -> bám sát, bỏ ước lượng
+        const i = text.slice(0, e.charIndex).trim().split(/\s+/).filter(Boolean).length;
         show(i);
-      }, 40);
+      };
+      u.onend = finish;
+      u.onerror = e => { if (token.aborted || (e && /canceled|interrupted/.test(e.error))) finish(); else if (started) finish(); else fail(); };
+      wdStart = setTimeout(() => { if (!started) fail(); }, 4000);
+      try { speechSynthesis.resume(); } catch (e) {}
+      speechSynthesis.speak(u);
     };
-    u.onboundary = e => {
-      if (token.aborted || e.name !== 'word') return;
-      boundarySeen = true; // sự kiện thật của giọng đọc -> bám sát, bỏ ước lượng
-      const i = text.slice(0, e.charIndex).trim().split(/\s+/).filter(Boolean).length;
-      show(i);
-    };
-    u.onend = done;
-    u.onerror = done;
-    speechSynthesis.speak(u);
+    // Windows/Chromium: speak() ngay sau cancel() có thể bị nuốt -> chờ chút
+    setTimeout(run, 80);
   });
+}
+
+const liveUtts = new Set();
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast'); if (!t) return;
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
 }
 
 async function playLine(idx) {
@@ -314,7 +366,7 @@ function renderJump() {
       ? levels.map(l => `<button class="jmp lv lv-${l}${on(cur && levelOf(cur) === l)}" data-jump-level="${l}" aria-label="Tới bài cấp ${l}">${l}</button>`).join('')
         + '<span class="jsep" aria-hidden="true"></span>'
       : '')
-    // Chữ cái để trong 1 nhóm: thiếu chỗ thì ẩn cả nhóm (giữ chấm cấp độ) để thanh luôn vừa 1 hàng
+    // Chữ cái nằm trong 1 nhóm tự cuộn ngang (CSS .jletters)
     + '<span class="jletters">' + letters.map(c => {
       const n = count(c);
       return `<button class="jmp${on(cur && initialOf(cur) === c)}" data-jump-letter="${escapeHtml(c)}" aria-label="Tới bài bắt đầu bằng chữ ${escapeHtml(c)}${n > 1 ? ` (${n} bài, bấm lại để tới bài kế)` : ''}">${escapeHtml(c)}</button>`;
@@ -322,14 +374,12 @@ function renderJump() {
   lastJump = { key: '', i: -1 };
   updateJumpVisibility();
 }
-// Thanh đi nhanh chỉ hiện khi hàng bài phải cuộn, và luôn vừa 1 hàng: không đủ chỗ thì chỉ giữ chấm cấp độ
+// Thanh đi nhanh chỉ hiện khi hàng bài phải cuộn. Chấm cấp độ cố định bên trái, chữ cái cuộn ngang trong phần còn lại
+// (không ẩn chữ cái nên tablet 8" vẫn dùng được; chỉ đổi hidden khi thật sự khác, tránh đổi bố cục liên tục)
 function updateJumpVisibility() {
   const pb = $('poemBar'), jb = $('jumpBar');
-  jb.classList.remove('no-letters');
-  jb.hidden = pb.scrollWidth <= pb.clientWidth + 2;
-  if (jb.hidden) return;
-  if (jb.scrollWidth > jb.clientWidth + 2) jb.classList.add('no-letters');
-  if (jb.classList.contains('no-letters') && +jb.dataset.levels < 2) jb.hidden = true; // không còn nút nào hữu ích
+  const hide = pb.scrollWidth <= pb.clientWidth + 2;
+  if (jb.hidden !== hide) jb.hidden = hide;
 }
 // Chữ cái: bấm lại cùng chữ -> lần lượt tới các bài khớp (vd C: Con vỏi… → Chín chú… → …). Cấp độ: luôn tới bài đầu của cấp.
 let lastJump = { key: '', i: -1 };
@@ -398,7 +448,7 @@ document.addEventListener('click', e => {
     else jumpTo(p => initialOf(p) === jumpLetter, 'ch' + jumpLetter, true);
     return;
   }
-  const t = e.target.closest('[data-cat],[data-poem],[data-line],.w');
+  const t = e.target.closest('[data-cat],[data-poem]:not(html),[data-line],.w');
   if (!t) return;
   if (t.dataset.poem) {
     // Ctrl/Cmd/Shift + click: để trình duyệt mở tab mới như link thường
@@ -463,10 +513,11 @@ const isSwipe = (dx, dy, ms) => Math.abs(dx) >= 70 && Math.abs(dx) >= Math.abs(d
   document.querySelectorAll('.chips').forEach(bar => {
     bar.addEventListener('wheel', e => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // trackpad cuộn ngang sẵn rồi
-      const max = bar.scrollWidth - bar.clientWidth;
-      if (max <= 0 || (e.deltaY < 0 && bar.scrollLeft <= 0) || (e.deltaY > 0 && bar.scrollLeft >= max - 1)) return; // tới mép: để trang cuộn
+      const sc = bar.querySelector('.jletters') || bar; // thanh đi nhanh: chỉ phần chữ cái cuộn
+      const max = sc.scrollWidth - sc.clientWidth;
+      if (max <= 0 || (e.deltaY < 0 && sc.scrollLeft <= 0) || (e.deltaY > 0 && sc.scrollLeft >= max - 1)) return; // tới mép: để trang cuộn
       e.preventDefault();
-      bar.scrollLeft += e.deltaY;
+      sc.scrollLeft += e.deltaY;
     }, { passive: false });
 
     let sx = 0, sl = 0, dragging = false;
@@ -559,15 +610,18 @@ render();
     head.classList.remove('stuck');
     head.style.marginBottom = '';
     if (!stuck) return;
-    const full = head.offsetHeight;
+    const full = head.getBoundingClientRect().height; // số lẻ: offsetHeight làm tròn -> lệch <1px làm trang co/giãn -> rung ở đáy
     head.classList.add('stuck');
-    head.style.marginBottom = (full - head.offsetHeight) + 'px';
+    head.style.marginBottom = Math.max(0, full - head.getBoundingClientRect().height) + 'px';
   };
   const check = (force) => {
     ticking = false;
     const h = header.getBoundingClientRect().bottom;
-    const stuck = card.getBoundingClientRect().top < h - 1 && head.getBoundingClientRect().top <= h + 1;
-    if (force === true || stuck !== head.classList.contains('stuck')) setStuck(stuck);
+    const was = head.classList.contains('stuck');
+    // Trễ 6px giữa "bắt đầu dính" và "thôi dính": đứng đúng ngưỡng (đáy trang) không bị bật/tắt liên tục
+    const top = card.getBoundingClientRect().top;
+    const stuck = was ? top < h + 6 : top < h - 1 && head.getBoundingClientRect().top <= h + 1;
+    if (force === true || stuck !== was) setStuck(stuck);
   };
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
   refreshSticky = () => check(true); // đổi bài (tên dài/ngắn) -> đo lại phần bù
@@ -577,6 +631,11 @@ render();
   }
   setHdr();
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { setHdr(); updateJumpVisibility(); check(true); });
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    setHdr(); updateJumpVisibility();
+    // Chỉ đổi chiều cao (thanh địa chỉ Chrome Android ẩn/hiện khi cuộn): đừng đo lại cả thanh dính -> hết rung
+    if (window.innerWidth !== lastW) { lastW = window.innerWidth; check(true); } else onScroll();
+  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateJumpVisibility);
 })();
