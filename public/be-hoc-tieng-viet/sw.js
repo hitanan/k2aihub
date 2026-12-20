@@ -1,5 +1,5 @@
 // Service worker: cache để mở được khi offline. Đổi VERSION khi sửa file để cập nhật.
-const VERSION = 'be-hoc-tho-v15';
+const VERSION = 'be-hoc-tho-v19';
 const CORE = ['./', './index.html', './app.css', './app.js', './data/poems.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

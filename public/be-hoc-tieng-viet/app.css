@@ -217,3 +217,16 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 @media (orientation: landscape) and (max-height: 700px) {
   #poemImage { max-height: 30vh; }
 }
+
+/* ---- In ra giấy: chỉ in thẻ bài (.card): tên bài, tác giả, ảnh, câu thơ. Ẩn nút đọc/nghe, thanh chọn, header ---- */
+@media print {
+  @page { margin: 14mm; }
+  body > :not(main), main > :not(.card) { display: none !important; }
+  body, main { background: #fff; padding: 0; margin: 0; max-width: none; min-height: 0; }
+  .card { border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+  .card-head { position: static; margin: 0 0 8px; padding: 0 0 8px; border-radius: 0; box-shadow: none; }
+  .card-head > div:last-child, .play, .spk, #imageWrapper::after { display: none !important; } /* Đọc cả bài, Dừng, 🔊, 🔍 */
+  #poemImage { cursor: auto; max-height: 90mm; border-radius: 12px; }
+  .row { break-inside: avoid; }
+  #lines { --fs: 22pt; }
+}

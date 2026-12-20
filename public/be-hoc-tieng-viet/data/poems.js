@@ -13,8 +13,8 @@
  *  - image:    = TÊN BÀI viết không dấu, chữ thường, nối "-" + ".jpg" (KHÔNG theo id),
  *              vd "Ông sảo ông sao" -> 'ong-sao-ong-sao.jpg'. File đặt trong images/ (thiếu thì ảnh tự ẩn).
  *              `npm run bhtv:pages` báo lỗi kèm tên đúng nếu đặt sai.
- *  - lines:    mỗi phần tử là 1 dòng (văn xuôi: 1 câu/dòng). Dòng kết thúc bằng dấu "." "?" "!"
- *              sẽ tự động cách dòng dưới (ngắt khổ thơ). Có thể chèn '' để ép ngắt khổ.
+ *  - lines:    mỗi phần tử là 1 dòng (văn xuôi: 1 câu/dòng). Chỉ dòng kết thúc bằng dấu chấm "."
+ *              (kể cả khi có " đóng ngay sau) sẽ tự động cách dòng dưới (ngắt khổ thơ). Có thể chèn '' để ép ngắt khổ.
  *              Giữ nguyên văn nguồn; chỉ được đổi dấu câu, không đổi chữ (trừ lỗi gõ rõ ràng, ghi trong source).
  *              Câu đố: lời giải ghi ở dòng riêng trong ngoặc, vd '(Con heo)'; các câu đố cách nhau bằng ''.
  *              Lời thoại có thể mở đầu bằng "- " (hiện như dấu câu, không đọc).
@@ -385,12 +385,12 @@ window.APP_DATA = {
       lines: [
         'Em dán được cái hoa',
         'Cô cho mang về nhà',
-        'Nói rằng: “Con biếu mẹ',
-        'Quà ngày tết tháng ba”.',
+        'Nói rằng: "Con biếu mẹ',
+        'Quà ngày tết tháng ba".',
         'Xoa đầu em mẹ bảo:',
-        '“Con dán đẹp thế à?',
+        '"Con dán đẹp thế à?',
         'Mẹ cảm ơn cô giáo',
-        'Dạy con tặng mẹ hoa”.'
+        'Dạy con tặng mẹ hoa".'
       ]
     },
     {
@@ -449,7 +449,7 @@ window.APP_DATA = {
         'Đẹp hơn mọi bông hoa',
         'Cháu kính yêu trao tặng',
         'Chỉ những người đi vắng',
-        'Cháu không được tặng “chào”.'
+        'Cháu không được tặng "chào".'
       ]
     },
     {
@@ -476,7 +476,7 @@ window.APP_DATA = {
         'Cái mỏ xinh xinh',
         'Hai chân tí xíu',
         'Lông vàng mát dịu',
-        '“Chiếp! Chiếp!” suốt ngày.',
+        '"Chiếp! Chiếp!" suốt ngày.',
         '(Con gà con)'
       ]
     },
@@ -701,7 +701,7 @@ window.APP_DATA = {
         'Chúng lật đật',
         'Chạy thật nhanh',
         'Xúm vòng quanh',
-        'Kêu “chiếp chiếp”',
+        'Kêu "chiếp chiếp"',
         'Gà mải miết',
         'Nhặt thóc vàng',
         'Cháu nhẹ nhàng',
@@ -864,13 +864,13 @@ window.APP_DATA = {
         'Mèo con buồn bực',
         'Mai phải đến trường',
         'Bèn kiếm cớ luôn',
-        '“Cái đuôi tôi ốm”',
+        '"Cái đuôi tôi ốm"',
         'Cừu mới be toáng',
-        '“Tôi sẽ chữa lành',
+        '"Tôi sẽ chữa lành',
         'Nhưng muốn cho nhanh',
-        'Cắt đuôi khỏi hết”',
-        '“Cắt đuôi ấy chết',
-        'Tôi đi học đây.”'
+        'Cắt đuôi khỏi hết"',
+        '"Cắt đuôi ấy chết',
+        'Tôi đi học đây."'
       ]
     },
     {
@@ -939,7 +939,7 @@ window.APP_DATA = {
         'Bé chơi làm cô nuôi',
         'Xúc cơm cho cháu bé',
         'Mỗi ngày ở nhà trẻ',
-        'Bé “làm” bao nhiêu nghề',
+        'Bé "làm" bao nhiêu nghề',
         'Chiều mẹ đến đón về',
         'Bé lại là … cái Cún.'
       ]
@@ -1065,7 +1065,7 @@ window.APP_DATA = {
         'Làm anh khó đấy',
         'Phải đâu chuyện đùa',
         'Với em gái nhỏ',
-        'Phải “người lớn” cơ.',
+        'Phải "người lớn" cơ.',
         'Khi em bé khóc',
         'Anh phải dỗ dành',
         'Nếu em bé ngã',
@@ -1345,7 +1345,7 @@ window.APP_DATA = {
         'Ngày đầu đến lớp',
         'Cô dạy chữ O',
         'Gà trống thích chí',
-        'Gáy vang “ò…ó”',
+        'Gáy vang "ò…ó"',
         'Thương cô Gà Mái',
         'Đánh vần chẳng xong',
         'Lục cà lục cục',
@@ -1444,10 +1444,10 @@ window.APP_DATA = {
       lines: [
         'Thỏ có đôi tai dài và to.',
         'Bị bạn bè chê, thỏ buồn lắm.',
-        'Thỏ bố động viên: “Rồi con sẽ thấy đôi tai mình rất đẹp”.',
+        'Thỏ bố động viên: "Rồi con sẽ thấy đôi tai mình rất đẹp".',
         'Một lần, thỏ và các bạn đi chơi xa, quên khuấy đường về.',
         'Ai cũng hoảng sợ.',
-        'Thỏ chợt dỏng tai: “Suỵt! Có tiếng bố tớ gọi”.',
+        'Thỏ chợt dỏng tai: "Suỵt! Có tiếng bố tớ gọi".',
         'Cả nhóm đi theo hướng có tiếng gọi.',
         'Tất cả về được tới nhà.',
         'Các bạn tấm tắc khen tai thỏ thật tuyệt.',
@@ -1468,7 +1468,7 @@ window.APP_DATA = {
         'Thì ra các bạn đến chúc mừng sinh nhật voi.',
         'Thỏ trắng mang cà rốt.',
         'Gấu đen ngoạm nguyên một nải chuối.',
-        'Khỉ vàng và sóc nâu tặng voi tiết mục “ngúc ngoắc đuôi”.',
+        'Khỉ vàng và sóc nâu tặng voi tiết mục "ngúc ngoắc đuôi".',
         'Vẹt mỏ khoằm thay mặt các bạn nói những lời chúc tốt đẹp.',
         'Voi con vui ơi là vui.',
         'Nó huơ vòi mấy vòng để cảm ơn các bạn.'
@@ -1525,8 +1525,8 @@ window.APP_DATA = {
         'Gần trưa, sẻ mẹ bay về:',
         'Mẹ chỉ tìm được một con sâu.',
         'Sẻ em ăn trước nhé!',
-        'Sẻ anh vui vẻ: “Vâng ạ.”',
-        'Nhưng sẻ em lắc đầu: “Mẹ đưa anh ăn trước đi.”',
+        'Sẻ anh vui vẻ: "Vâng ạ."',
+        'Nhưng sẻ em lắc đầu: "Mẹ đưa anh ăn trước đi."',
         'Sẻ mẹ bèn chia cho mỗi con một phần.',
         'Thế là hai anh em cùng ăn ngon lành.',
         'Thấy các con thương yêu nhau, sẻ mẹ quên cả mệt, lại bay đi kiếm mồi.'
@@ -1542,19 +1542,19 @@ window.APP_DATA = {
       image: 'tieng-vong-cua-nui.jpg',
       lines: [
         'Đang đi chơi trong núi, gấu con chợt nhìn thấy một hạt dẻ.',
-        'Gấu con vui mừng reo lên: “A!”',
-        'Ngay lập tức, có tiếng “A!” vọng lại.',
-        'Gấu con ngạc nhiên kêu to: “Bạn là ai?”',
-        'Lại có tiếng vọng ra từ vách núi: “Bạn là ai?”',
-        'Gấu con hét lên: “Sao không nói cho tôi biết?”',
+        'Gấu con vui mừng reo lên: "A!"',
+        'Ngay lập tức, có tiếng "A!" vọng lại.',
+        'Gấu con ngạc nhiên kêu to: "Bạn là ai?"',
+        'Lại có tiếng vọng ra từ vách núi: "Bạn là ai?"',
+        'Gấu con hét lên: "Sao không nói cho tôi biết?"',
         'Núi cũng đáp lại như vậy.',
-        'Gấu con bực tức: “Tôi ghét bạn.”',
-        'Khắp nơi có tiếng vọng: “Tôi ghét bạn.”',
+        'Gấu con bực tức: "Tôi ghét bạn."',
+        'Khắp nơi có tiếng vọng: "Tôi ghét bạn."',
         'Gấu con tủi thân, òa khóc.',
         'Về nhà, gấu con kể cho mẹ nghe.',
-        'Gấu mẹ cười bảo: “Con hãy quay lại và nói với núi: Tôi yêu bạn.”',
+        'Gấu mẹ cười bảo: "Con hãy quay lại và nói với núi: Tôi yêu bạn."',
         'Gấu con làm theo lời mẹ.',
-        'Quả nhiên, có tiếng vọng lại: “Tôi yêu bạn.”',
+        'Quả nhiên, có tiếng vọng lại: "Tôi yêu bạn."',
         'Gấu con bật cười vui vẻ.'
       ]
     }

@@ -1,6 +1,15 @@
 // Bé Học Tiếng Việt — logic app dùng chung cho trang gốc và mọi trang bài (template: scripts/bhtv/template.html)
 const SETTINGS = {
-  defaultSpeed: 0.72,        // 0.72 = Chậm, 0.95 = Vừa
+  // Các mức tốc độ đọc (tăng dần). id = nút trong template; mức đang chọn = mức gần tốc độ đã lưu nhất
+  speeds: [
+    { id: 'btnVerySlow', rate: 0.5 },   // học bài mới: từng tiếng một
+    { id: 'btnSlow', rate: 0.72 },      // mặc định
+    { id: 'btnNormal', rate: 0.95 },
+  ],
+  defaultSpeedId: 'btnSlow',
+  // Nghỉ giữa các dòng khi "Đọc cả bài" (ms); mức rất chậm nghỉ lâu hơn để bé kịp đọc theo
+  pauseMs: { line: 280, sentence: 600 },
+  verySlowPauseFactor: 2.2,
   preferredRegion: 'all',    // 'all' | 'bac' | 'trung' | 'nam'
   imageFolder: 'images/',
   storageKey: 'beHocTiengViet.v1'
@@ -37,7 +46,9 @@ let activePoemId = POEMS.some(p => p.id === pagePoem) ? pagePoem
 // Chủ đề: lần đầu vào "Lộ trình"; sau đó nhớ chủ đề đã chọn (mở trang bài của chủ đề khác -> theo chủ đề của bài)
 let activeCategory = (saved.cat || PATH_CAT.id) === PATH_CAT.id ? PATH_CAT.id
   : (POEMS.find(p => p.id === activePoemId) || firstInPath).category;
-let speechSpeed = saved.speed || SETTINGS.defaultSpeed;
+const speedRate = id => SETTINGS.speeds.find(s => s.id === id).rate;
+let speechSpeed = saved.speed || speedRate(SETTINGS.defaultSpeedId);
+const isVerySlow = () => speechSpeed <= SETTINGS.speeds[0].rate;
 let selectedVoiceURI = saved.voice || '';
 let viVoices = [];
 let isPlaying = false;
@@ -104,8 +115,8 @@ const getVoice = () => viVoices.find(v => v.voiceURI === selectedVoiceURI) || vi
 function setSpeed(rate) {
   speechSpeed = rate;
   store.save({ speed: rate });
-  $('btnSlow').classList.toggle('on', rate < 0.85);
-  $('btnNormal').classList.toggle('on', rate >= 0.85);
+  const near = SETTINGS.speeds.reduce((a, b) => (Math.abs(b.rate - rate) < Math.abs(a.rate - rate) ? b : a));
+  SETTINGS.speeds.forEach(s => $(s.id).classList.toggle('on', s === near));
 }
 
 /* ---------- Phát âm & highlight ---------- */
@@ -305,14 +316,16 @@ async function playAll() {
     if (token.aborted) break;
     if (!poem.lines[i].trim()) continue;
     await speakLine(i, token);
-    await new Promise(r => setTimeout(r, /[.?!…][”’"]?$/.test(poem.lines[i].trim()) ? 600 : 280));
+    const endsSentence = /[.?!…][”’"]?$/.test(poem.lines[i].trim());
+    const gap = (endsSentence ? SETTINGS.pauseMs.sentence : SETTINGS.pauseMs.line) * (isVerySlow() ? SETTINGS.verySlowPauseFactor : 1);
+    await new Promise(r => setTimeout(r, gap));
   }
   if (!token.aborted) stopSpeech();
 }
 
 /* ---------- Render ---------- */
 /* ---------- Link cố định cho từng bài: <id>/ (tương đối với thư mục app) ---------- */
-const poemTitleText = p => p.title + ' – Thơ cho bé | Bé Học Tiếng Việt';
+const poemTitleText = p => p.title + ' - Thơ cho bé | Bé Học Tiếng Việt';
 const poemHref = id => id + '/';
 const initialTitle = document.title, initialPath = location.pathname;
 function syncUrl() {
@@ -427,7 +440,7 @@ function render() {
     const t = line.trim();
     if (!t) return `<div class="row gap-after" style="padding:0"></div>`;
     const next = lines.slice(i + 1).find(l => l.trim());
-    const gap = next !== undefined && (/[.?!…][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
+    const gap = next !== undefined && (/\.["']?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
     // Token chỉ có dấu (gạch đầu lời thoại "-", "…") -> hiện như dấu câu, không bấm/đọc
     const words = t.split(/\s+/).map(w => PUNCT_ONLY.test(w)
       ? `<span class="pw">${escapeHtml(w)}</span>`
@@ -462,8 +475,7 @@ document.addEventListener('click', e => {
 });
 $('btnPlayAll').onclick = playAll;
 $('btnStop').onclick = stopSpeech;
-$('btnSlow').onclick = () => setSpeed(0.72);
-$('btnNormal').onclick = () => setSpeed(0.95);
+SETTINGS.speeds.forEach(s => { $(s.id).onclick = () => setSpeed(s.rate); });
 $('voiceSelect').onchange = e => { selectedVoiceURI = e.target.value; store.save({ voice: selectedVoiceURI }); stopSpeech(); };
 
 /* ---------- Modal hướng dẫn ---------- */

@@ -137,7 +137,7 @@ function renderLines(p) {
       const t = line.trim();
       if (!t) return `<div class="row gap-after" style="padding:0"></div>`;
       const next = lines.slice(i + 1).find((l) => l.trim());
-      const gap = next !== undefined && (/[.?!…][”’"]?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
+      const gap = next !== undefined && (/\.["']?$/.test(t) || !lines[i + 1].trim()) ? ' gap-after' : '';
       const words = t
         .split(/\s+/)
         .map((w) =>
@@ -192,9 +192,9 @@ function breadcrumb(items) {
 
 function rootSeo(data) {
   const description =
-    'Ứng dụng miễn phí giúp bé 5–6 tuổi học đọc tiếng Việt qua thơ ngắn có hình. Chạm từng chữ để nghe đọc. Học cùng ba mẹ mỗi ngày 5–10 phút.';
+    'Ứng dụng miễn phí giúp bé 5 - 6 tuổi học đọc tiếng Việt qua thơ ngắn có hình. Chạm từng chữ để nghe đọc. Học cùng ba mẹ mỗi ngày 5 - 10 phút.';
   return seoTags({
-    title: `${APP_NAME} – Thơ cho bé học đọc tiếng Việt | K2AI Hub`,
+    title: `${APP_NAME} - Thơ cho bé học đọc tiếng Việt | K2AI Hub`,
     description,
     url: APP_URL,
     image: `${APP_URL}icons/icon-512.png`,
@@ -237,7 +237,7 @@ function poemSeo(p) {
   const text = p.lines.map((l) => l.trim()).filter(Boolean);
   const by = p.author ? ` (${p.author})` : '';
   const description = clip(
-    `Bài thơ “${p.title}”${by} cho bé học đọc tiếng Việt: “${text.slice(0, 2).join(' / ')}…” Chạm từng chữ để nghe đọc.`,
+    `Bài thơ "${p.title}"${by} cho bé học đọc tiếng Việt: "${text.slice(0, 2).join(' / ')}…" Chạm từng chữ để nghe đọc.`,
   );
   const image = hasImage(p) ? `${APP_URL}images/${p.image}` : `${APP_URL}icons/icon-512.png`;
   const work = {
@@ -249,7 +249,7 @@ function poemSeo(p) {
     text: text.join('\n'),
     image,
     learningResourceType: 'Bài thơ',
-    educationalLevel: `Cấp ${levelOf(p)} (1 dễ nhất – 4 khó nhất)`,
+    educationalLevel: `Cấp ${levelOf(p)} (1 dễ nhất - 4 khó nhất)`,
     educationalUse: 'Học đọc tiếng Việt',
     isAccessibleForFree: true,
     audience,
@@ -258,7 +258,7 @@ function poemSeo(p) {
   };
   if (isPerson(p)) work.author = { '@type': 'Person', name: p.author };
   return seoTags({
-    title: `${p.title} – Thơ cho bé | ${APP_NAME}`,
+    title: `${p.title} - Thơ cho bé | ${APP_NAME}`,
     description,
     url: poemUrl(p),
     image,
@@ -325,7 +325,7 @@ function main() {
   console.log(`✔ ${APP_NAME}: trang gốc + ${data.poems.length} trang bài thơ (${APP_URL}<id>/)`);
   if (removed.length) console.log(`  Đã xoá trang cũ: ${removed.join(', ')}`);
   if (noImage.length) {
-    console.log(`  ⚠ Thiếu ${noImage.length} ảnh — đặt file vào public/be-hoc-tieng-viet/images/ với đúng tên:`);
+    console.log(`  ⚠ Thiếu ${noImage.length} ảnh - đặt file vào public/be-hoc-tieng-viet/images/ với đúng tên:`);
     for (const p of noImage) console.log(`     ${p.image}   (${p.title})`);
   }
 }

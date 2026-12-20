@@ -54,7 +54,7 @@ Trong app: chọn bài/chủ đề/vuốt → `history.pushState` sang `<id>/` (
 ## Quy ước
 
 - Thêm bài: thêm object vào `poems` (id không dấu, `category` khớp `categories`, `image` = tên bài không dấu + `.jpg`), đặt ảnh cùng tên vào `images/`, rồi chạy `npm run bhtv:pages`. `id` là đường dẫn công khai — đừng đổi id của bài đã đăng (mất link/SEO); không dùng `data`, `images`, `icons`.
-- Dòng kết thúc `.` `?` `!` tự động có khoảng cách với dòng dưới (ngắt khổ); `''` để ép ngắt khổ.
+- Chỉ dòng kết thúc bằng dấu chấm `.` (có thể kèm `"` hoặc `'` đóng ngay sau) mới tự động có khoảng cách với dòng dưới (ngắt khổ). `?` `!` `…` `,` không ngắt: câu hỏi/cảm thán thường nằm giữa khổ. `''` để ép ngắt khổ. Regex này có ở cả `app.js` (`render`) và `build.mjs` (`renderLines`), sửa cả hai.
 - Cỡ chữ thơ cố định (`--fs` = clamp theo bề rộng màn hình) cho mọi bài; câu dài tự xuống dòng như web thường.
 - Chủ đề: chip ảo "⭐ Lộ trình" (`lo-trinh`, định nghĩa trong `app.js`/`build.mjs`, không khai báo trong data) đứng đầu, gom mọi bài theo `level`; **tối đa 7 chủ đề thật** (hiện đủ 7: Thiên nhiên, Con vật, Gia đình & Đồ vật, Bé & Cuộc sống, Trường lớp, Lễ Tết, Trò chơi — "Bé & Cuộc sống" gồm bản thân, lễ phép, giao thông, nghề nghiệp; "Lễ Tết" gồm Tết, Trung thu, cội nguồn). Truyện, câu đố, tục ngữ là thể loại, không tách chủ đề. Chip bài có chấm màu cấp độ (`lv-1`…`lv-4`).
 - Lưu bài gần nhất, chủ đề (`cat`), tốc độ, giọng đọc trong `localStorage` (key `beHocTiengViet.v1`). Lần đầu mở: "⭐ Lộ trình", bài đầu tiên của lộ trình.
@@ -78,3 +78,11 @@ Thử link từng bài / pushState / service worker cần web server, vd: `cd pu
 - TTS (`speakLine`): giữ tham chiếu utterance (`liveUtts`), chờ ~80ms sau `cancel()`, `resume()` trước `speak()`, watchdog 4s không `onstart` → tự thử giọng Việt khác (nhớ giọng chạy được) rồi mới chạy im lặng + toast; watchdog kết thúc nếu giọng đứng im. Ưu tiên giọng "Natural" (Edge) > Google.
 - Chống rung ở đáy trang (tablet): `keepVisible` không cuộn lại khi đã hết chỗ cuộn / cách <350ms; thanh dính đo bằng `getBoundingClientRect` (số lẻ) + trễ 6px; `resize` chỉ đo lại khi đổi bề ngang (thanh địa chỉ Android chỉ đổi chiều cao).
 - jumpBar không còn ẩn chữ cái: chấm cấp độ cố định, `.jletters` cuộn ngang (màn 8").
+
+## Cách viết chữ hiển thị (văn phong)
+- Khoảng số và ngăn cách ý trong chữ hiển thị cho người dùng (template, tiêu đề SEO, mô tả, thông báo): dùng dấu gạch nối thường `-` có khoảng trắng hai bên, vd `5 - 10 phút`, `Thơ cho bé - Bé Học Tiếng Việt`. KHÔNG dùng gạch `–` (en dash) hay `—` (em dash): nhìn như văn AI viết. Không dùng `—` để ngắt ý giữa câu; viết lại câu hoặc dùng dấu phẩy/ngoặc.
+- Dấu ngoặc kép: dùng `"` thẳng, KHÔNG dùng `“ ”` (và `' ` thẳng thay `‘ ’`): ký tự "đẹp" kiểu AI, và gõ/copy sau này dễ lẫn hai loại. Áp dụng cho `poems.js`, template, mô tả SEO. Khi thêm bài, chuyển `“A!”` thành `"A!"`.
+- Ngoại lệ: tên/nội dung gốc cần nguyên văn thì giữ; riêng code/regex (vd `PUNCT_ONLY`, bộ lọc dấu khi đọc) giữ cả dạng cong để nhận diện văn bản dán vào; code/regex (vd `PUNCT_ONLY`) có thể chứa các ký tự đó để nhận diện.
+
+## Tốc độ đọc (dạy bài mới)
+- 3 mức: 🐌 Rất chậm (0.5), 🐢 Chậm (0.72, mặc định), 🐇 Vừa (0.95). Học bài mới: nghe Rất chậm trước (giống người lớn đọc từng tiếng cho bé mới học), rồi Chậm, rồi Vừa khi bé thuộc. "Đọc cả bài" ở mức Rất chậm nghỉ giữa các dòng dài gấp ~2,2 lần để bé kịp nhắc theo. Mức đã chọn được nhớ trong `localStorage`.
